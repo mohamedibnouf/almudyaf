@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import type { EventCategory } from '@/types/database';
 import type { Locale } from '@/config/site';
 import { getLocalizedField } from '@/lib/utils/locale';
-import { getEventIcon } from '@/lib/utils/icons';
+import { LucideIconView } from '@/lib/utils/icons';
 import { cn } from '@/lib/utils/cn';
 
 interface EventCategoryCardProps {
@@ -14,8 +14,6 @@ interface EventCategoryCardProps {
 }
 
 export function EventCategoryCard({ category, locale, index = 0 }: EventCategoryCardProps) {
-  const IconComponent = getEventIcon(category.icon);
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -30,7 +28,7 @@ export function EventCategoryCard({ category, locale, index = 0 }: EventCategory
         'transition-all duration-300 cursor-pointer'
       )}>
         <div className="w-12 h-12 rounded-xl bg-gold/10 flex items-center justify-center mb-4 group-hover:bg-gold/20 transition-colors">
-          <IconComponent className="w-6 h-6 text-gold" />
+          <LucideIconView name={category.icon} className="w-6 h-6 text-gold" />
         </div>
         <h3 className="font-semibold text-lg mb-2">
           {getLocalizedField(category, 'name', locale)}

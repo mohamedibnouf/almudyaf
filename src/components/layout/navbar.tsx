@@ -6,7 +6,6 @@ import { Link, usePathname } from '@/i18n/routing';
 import { Menu, X, Moon, Sun, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/components/providers/theme-provider';
-import { siteConfig } from '@/config/site';
 import { cn } from '@/lib/utils/cn';
 
 export function Navbar() {

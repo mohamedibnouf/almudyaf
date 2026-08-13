@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import {
   Baby,
   BarChart,
@@ -63,4 +64,16 @@ export function getLucideIcon(
 
 export function getEventIcon(iconName: string | null | undefined): LucideIcon {
   return getLucideIcon(iconName, Sparkles);
+}
+
+export function LucideIconView({
+  name,
+  className,
+  fallback = Sparkles,
+}: {
+  name: string | null | undefined;
+  className?: string;
+  fallback?: LucideIcon;
+}) {
+  return createElement(getLucideIcon(name, fallback), { className });
 }
