@@ -53,6 +53,7 @@
     "howItWorks": "How It Works",
     "faq": "FAQ",
     "contact": "Contact",
+    "about": "About",
     "startNow": "Start Now"
   },
   "hero": {
@@ -123,7 +124,16 @@
     "loginNow": "Login now",
     "sendReset": "Send Reset Link",
     "resetPassword": "Set Password",
-    "verifyEmail": "Check your email"
+    "verifyEmail": "Check your email",
+    "demoTitle": "This copy is currently running in Demo Mode.",
+    "demoBody": "Sign-in will be available after the database is connected."
+  },
+  "demo": {
+    "badge": "Demo Mode",
+    "badgeShort": "Demo",
+    "dashboardNotice": "You are viewing the dashboard with sample data.",
+    "adminNotice": "Demo Mode — the admin dashboard shows sample data and will not save changes.",
+    "uploadNotice": "Local preview only. The image will not be uploaded until the database is connected."
   },
   "dashboard": {
     "overview": "Overview",
@@ -185,7 +195,8 @@
     "notes": "Notes",
     "submit": "Submit RSVP",
     "success": "Thank you for confirming",
-    "successDeclined": "Thank you for your response"
+    "successDeclined": "Thank you for your response",
+    "demoSuccess": "Your RSVP was recorded in Demo Mode. Data will be saved after the database is connected."
   },
   "guest": {
     "name": "Guest Name",
@@ -233,5 +244,20 @@
     "minLength": "Must be at least {min} characters",
     "passwordMatch": "Passwords do not match",
     "phone": "Please enter a valid phone number"
+  },
+  "about": {
+    "title": "About Almudyaf",
+    "intro": "Almudyaf is a name synonymous with generosity and hospitality. We offer a digital hospitality experience that blends Saudi authenticity with modern technology, so every occasion is remembered with elegance.",
+    "point1": "Deep experience in authentic Arabian hospitality",
+    "point2": "Premium digital invitations worthy of your occasions",
+    "point3": "Attention to the finest details",
+    "point4": "Flexibility to meet your specific requirements",
+    "close": "From Medina, we serve occasions across the Kingdom in the spirit of Saudi hospitality."
+  },
+  "legal": {
+    "termsTitle": "Terms & Conditions",
+    "termsBody": "By using Almudyaf you agree to use the service to create and manage digital invitations in accordance with applicable laws in Saudi Arabia.\n\nAlmudyaf may evolve the platform. Users remain responsible for the content they create, including guest and event data.",
+    "privacyTitle": "Privacy Policy",
+    "privacyBody": "We collect the minimum data needed to provide the service: account information, invitation details, and guest data added by the invitation owner.\n\nWe do not sell your data. We use it to operate and improve the platform, with access controls enforced at the database level."
   }
 }

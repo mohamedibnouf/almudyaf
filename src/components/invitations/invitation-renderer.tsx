@@ -176,6 +176,20 @@ export function InvitationTemplateRenderer({ invitation, locale }: InvitationRen
           </motion.div>
         )}
 
+        {/* Gallery */}
+        {invitation.settings?.gallery && invitation.settings.gallery.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="px-6 mb-8 grid grid-cols-2 gap-3"
+          >
+            {invitation.settings.gallery.map((src) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={src} src={src} alt="" className="rounded-xl w-full h-32 object-cover" />
+            ))}
+          </motion.div>
+        )}
+
         {/* RSVP */}
         {invitation.settings?.allowRsvp !== false && (
           <motion.div
