@@ -1,13 +1,19 @@
 import type { Locale } from '@/config/site';
 
-export function getLocalizedField<T extends Record<string, unknown>>(
-  item: T,
-  field: string,
+type LocalizedValue = string | null | undefined;
+
+type LocalizedPair<Field extends string> = {
+  [K in `${Field}_${Locale}`]?: LocalizedValue;
+};
+
+export function getLocalizedField<Field extends string>(
+  item: LocalizedPair<Field>,
+  field: Field,
   locale: Locale
 ): string {
-  const key = `${field}_${locale}` as keyof T;
-  const fallbackKey = `${field}_ar` as keyof T;
-  const value = item[key] ?? item[fallbackKey];
+  const localizedKey = `${field}_${locale}` as const;
+  const fallbackKey = `${field}_ar` as const;
+  const value = item[localizedKey] ?? item[fallbackKey];
   return typeof value === 'string' ? value : '';
 }
 

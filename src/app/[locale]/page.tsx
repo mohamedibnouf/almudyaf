@@ -17,7 +17,32 @@ import {
   getFaqs,
 } from '@/lib/services/content.service';
 import type { Locale } from '@/config/site';
-import * as LucideIcons from 'lucide-react';
+import { getLucideIcon } from '@/lib/utils/icons';
+import { Star } from 'lucide-react';
+
+interface HowItWorksStep {
+  number?: number | string;
+  title_ar?: string;
+  title_en?: string;
+  desc_ar?: string;
+  desc_en?: string;
+}
+
+interface HowItWorksSettings {
+  steps?: HowItWorksStep[];
+}
+
+interface FeatureItem {
+  icon?: string;
+  title_ar?: string;
+  title_en?: string;
+  desc_ar?: string;
+  desc_en?: string;
+}
+
+interface FeatureSettings {
+  items?: FeatureItem[];
+}
 
 export async function generateMetadata({
   params,
@@ -56,8 +81,8 @@ export default async function HomePage({
 
   const heroSettings = settings.hero || {};
   const statsSettings = settings.stats || {};
-  const howItWorks = (settings.how_it_works as { steps?: Array<Record<string, string>> })?.steps || [];
-  const features = (settings.features as { items?: Array<Record<string, string>> })?.items || [];
+  const howItWorks = (settings.how_it_works as HowItWorksSettings | undefined)?.steps || [];
+  const features = (settings.features as FeatureSettings | undefined)?.items || [];
 
   return (
     <>
@@ -70,14 +95,14 @@ export default async function HomePage({
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {[
-                { value: statsSettings.guests || '1000+', label: locale === 'ar' ? statsSettings.guests_label_ar : statsSettings.guests_label_en },
-                { value: statsSettings.events || '500+', label: locale === 'ar' ? statsSettings.events_label_ar : statsSettings.events_label_en },
-                { value: statsSettings.years || '10+', label: locale === 'ar' ? statsSettings.years_label_ar : statsSettings.years_label_en },
-                { value: statsSettings.support || '24/7', label: locale === 'ar' ? statsSettings.support_label_ar : statsSettings.support_label_en },
+                { value: settingString(statsSettings.guests, '1000+'), label: localizedSetting(statsSettings, 'guests_label', locale) },
+                { value: settingString(statsSettings.events, '500+'), label: localizedSetting(statsSettings, 'events_label', locale) },
+                { value: settingString(statsSettings.years, '10+'), label: localizedSetting(statsSettings, 'years_label', locale) },
+                { value: settingString(statsSettings.support, '24/7'), label: localizedSetting(statsSettings, 'support_label', locale) },
               ].map((stat, i) => (
                 <div key={i} className="text-center">
-                  <p className="text-3xl md:text-4xl font-bold gold-text">{stat.value as string}</p>
-                  <p className="text-sm text-muted-foreground mt-1">{stat.label as string}</p>
+                  <p className="text-3xl md:text-4xl font-bold gold-text">{stat.value}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{stat.label}</p>
                 </div>
               ))}
             </div>
@@ -136,9 +161,7 @@ export default async function HomePage({
             <SectionHeader title={t('features')} subtitle={t('featuresDesc')} />
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-5xl mx-auto">
               {features.map((feat, i) => {
-                const Icon = (LucideIcons as Record<string, React.ComponentType<{ className?: string }>>)[
-                  toPascalCase(feat.icon || 'star')
-                ] || LucideIcons.Star;
+                const Icon = getLucideIcon(feat.icon, Star);
                 return (
                   <div key={i} className="p-5 rounded-2xl bg-card border border-border text-center">
                     <Icon className="w-8 h-8 text-gold mx-auto mb-3" />
@@ -182,6 +205,19 @@ export default async function HomePage({
   );
 }
 
-function toPascalCase(str: string): string {
-  return str.split('-').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join('');
+function settingString(value: unknown, fallback: string): string {
+  return typeof value === 'string' && value.length > 0 ? value : fallback;
+}
+
+function localizedSetting(
+  settings: Record<string, unknown>,
+  field: string,
+  locale: string
+): string {
+  const localized = settings[`${field}_${locale}`];
+  if (typeof localized === 'string') {
+    return localized;
+  }
+  const fallback = settings[`${field}_ar`];
+  return typeof fallback === 'string' ? fallback : '';
 }
