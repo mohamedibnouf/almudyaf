@@ -1,0 +1,49 @@
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { Tajawal } from 'next/font/google';
+import { Toaster } from 'sonner';
+import { ThemeProvider } from '@/components/providers/theme-provider';
+import { routing } from '@/i18n/routing';
+import { getDirection } from '@/lib/utils/locale';
+import type { Locale } from '@/config/site';
+import '../globals.css';
+
+const tajawal = Tajawal({
+  subsets: ['arabic', 'latin'],
+  weight: ['300', '400', '500', '700', '800'],
+  variable: '--font-tajawal',
+  display: 'swap',
+});
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!routing.locales.includes(locale as Locale)) notFound();
+
+  setRequestLocale(locale);
+  const messages = await getMessages();
+  const dir = getDirection(locale as Locale);
+
+  return (
+    <html lang={locale} dir={dir} suppressHydrationWarning>
+      <body className={`${tajawal.variable} font-sans antialiased`}>
+        <NextIntlClientProvider messages={messages}>
+          <ThemeProvider>
+            {children}
+            <Toaster position="top-center" richColors />
+          </ThemeProvider>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}
