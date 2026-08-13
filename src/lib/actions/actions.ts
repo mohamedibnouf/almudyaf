@@ -1,12 +1,21 @@
 'use server';
 
+import { appConfig } from '@/lib/config/app-config';
+import { demoWriteResult, type ActionResult } from '@/lib/config/demo';
 import { createClient } from '@/lib/supabase/server';
-import { contactSchema, invitationSchema, guestSchema, profileSchema } from '@/lib/validations/schemas';
+import {
+  contactSchema,
+  invitationSchema,
+  guestSchema,
+  profileSchema,
+  rsvpSchema,
+  type RsvpInput,
+} from '@/lib/validations/schemas';
 import { generateInvitationSlug } from '@/lib/utils/slug';
 import { getProfile } from '@/lib/auth/session';
 import { revalidatePath } from 'next/cache';
 
-export async function submitContact(formData: FormData) {
+export async function submitContact(formData: FormData): Promise<ActionResult> {
   const raw = {
     name: formData.get('name') as string,
     email: formData.get('email') as string,
@@ -18,13 +27,16 @@ export async function submitContact(formData: FormData) {
   const parsed = contactSchema.safeParse(raw);
   if (!parsed.success) return { error: 'validation' };
 
+  const demo = demoWriteResult();
+  if (demo) return demo;
+
   const supabase = await createClient();
   const { error } = await supabase.from('contact_messages').insert(parsed.data);
   if (error) return { error: error.message };
   return { success: true };
 }
 
-export async function createInvitation(formData: FormData) {
+export async function createInvitation(formData: FormData): Promise<ActionResult> {
   const profile = await getProfile();
   if (!profile) return { error: 'unauthorized' };
 
@@ -46,6 +58,9 @@ export async function createInvitation(formData: FormData) {
   const parsed = invitationSchema.safeParse(raw);
   if (!parsed.success) return { error: 'validation' };
 
+  const demo = demoWriteResult();
+  if (demo) return demo;
+
   const slug = generateInvitationSlug(parsed.data.title);
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -59,7 +74,7 @@ export async function createInvitation(formData: FormData) {
   return { success: true, data };
 }
 
-export async function updateInvitation(id: string, formData: FormData) {
+export async function updateInvitation(id: string, formData: FormData): Promise<ActionResult> {
   const profile = await getProfile();
   if (!profile) return { error: 'unauthorized' };
 
@@ -81,6 +96,9 @@ export async function updateInvitation(id: string, formData: FormData) {
   const parsed = invitationSchema.safeParse(raw);
   if (!parsed.success) return { error: 'validation' };
 
+  const demo = demoWriteResult();
+  if (demo) return demo;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from('invitations')
@@ -93,9 +111,12 @@ export async function updateInvitation(id: string, formData: FormData) {
   return { success: true };
 }
 
-export async function deleteInvitation(id: string) {
+export async function deleteInvitation(id: string): Promise<ActionResult> {
   const profile = await getProfile();
   if (!profile) return { error: 'unauthorized' };
+
+  const demo = demoWriteResult();
+  if (demo) return demo;
 
   const supabase = await createClient();
   const { error } = await supabase
@@ -109,9 +130,12 @@ export async function deleteInvitation(id: string) {
   return { success: true };
 }
 
-export async function duplicateInvitation(id: string) {
+export async function duplicateInvitation(id: string): Promise<ActionResult> {
   const profile = await getProfile();
   if (!profile) return { error: 'unauthorized' };
+
+  const demo = demoWriteResult();
+  if (demo) return demo;
 
   const supabase = await createClient();
   const { data: original, error: fetchError } = await supabase
@@ -151,7 +175,7 @@ export async function duplicateInvitation(id: string) {
   return { success: true, data };
 }
 
-export async function createGuest(formData: FormData) {
+export async function createGuest(formData: FormData): Promise<ActionResult> {
   const profile = await getProfile();
   if (!profile) return { error: 'unauthorized' };
 
@@ -166,6 +190,9 @@ export async function createGuest(formData: FormData) {
   const parsed = guestSchema.safeParse(raw);
   if (!parsed.success) return { error: 'validation' };
 
+  const demo = demoWriteResult();
+  if (demo) return demo;
+
   const supabase = await createClient();
   const { error } = await supabase.from('guests').insert({
     ...parsed.data,
@@ -178,7 +205,7 @@ export async function createGuest(formData: FormData) {
   return { success: true };
 }
 
-export async function updateGuest(id: string, formData: FormData) {
+export async function updateGuest(id: string, formData: FormData): Promise<ActionResult> {
   const profile = await getProfile();
   if (!profile) return { error: 'unauthorized' };
 
@@ -193,6 +220,9 @@ export async function updateGuest(id: string, formData: FormData) {
   const parsed = guestSchema.safeParse(raw);
   if (!parsed.success) return { error: 'validation' };
 
+  const demo = demoWriteResult();
+  if (demo) return demo;
+
   const supabase = await createClient();
   const { error } = await supabase.from('guests').update(parsed.data).eq('id', id);
   if (error) return { error: error.message };
@@ -200,9 +230,12 @@ export async function updateGuest(id: string, formData: FormData) {
   return { success: true };
 }
 
-export async function deleteGuest(id: string) {
+export async function deleteGuest(id: string): Promise<ActionResult> {
   const profile = await getProfile();
   if (!profile) return { error: 'unauthorized' };
+
+  const demo = demoWriteResult();
+  if (demo) return demo;
 
   const supabase = await createClient();
   const { error } = await supabase.from('guests').delete().eq('id', id);
@@ -211,7 +244,7 @@ export async function deleteGuest(id: string) {
   return { success: true };
 }
 
-export async function updateProfile(formData: FormData) {
+export async function updateProfile(formData: FormData): Promise<ActionResult> {
   const profile = await getProfile();
   if (!profile) return { error: 'unauthorized' };
 
@@ -224,6 +257,9 @@ export async function updateProfile(formData: FormData) {
   const parsed = profileSchema.safeParse(raw);
   if (!parsed.success) return { error: 'validation' };
 
+  const demo = demoWriteResult();
+  if (demo) return demo;
+
   const supabase = await createClient();
   const { error } = await supabase
     .from('profiles')
@@ -235,12 +271,46 @@ export async function updateProfile(formData: FormData) {
   return { success: true };
 }
 
+export async function submitRsvp(
+  invitationId: string,
+  guestId: string | undefined,
+  input: RsvpInput
+): Promise<ActionResult> {
+  const parsed = rsvpSchema.safeParse(input);
+  if (!parsed.success) return { error: 'validation' };
+
+  const demo = demoWriteResult();
+  if (demo) return demo;
+
+  const payload = {
+    invitation_id: invitationId,
+    name: parsed.data.name,
+    phone: parsed.data.phone || null,
+    rsvp_status: parsed.data.rsvp_status,
+    attendees_count: parsed.data.rsvp_status === 'attending' ? (parsed.data.attendees_count || 1) : 0,
+    notes: parsed.data.notes || null,
+    responded_at: new Date().toISOString(),
+  };
+
+  const supabase = await createClient();
+  const { error } = guestId
+    ? await supabase.from('guests').update(payload).eq('id', guestId)
+    : await supabase.from('guests').insert(payload);
+
+  if (error) return { error: error.message };
+  return { success: true };
+}
+
 export async function recordInvitationView(invitationId: string) {
+  if (appConfig.isDemoMode) return;
+
   const supabase = await createClient();
   await supabase.from('invitation_views').insert({ invitation_id: invitationId });
 }
 
 export async function signOut() {
+  if (appConfig.isDemoMode) return;
+
   const supabase = await createClient();
   await supabase.auth.signOut();
 }

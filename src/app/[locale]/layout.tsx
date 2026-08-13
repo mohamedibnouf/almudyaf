@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { Tajawal } from 'next/font/google';
 import { Toaster } from 'sonner';
 import { ThemeProvider } from '@/components/providers/theme-provider';
+import { DemoModeBadge } from '@/components/demo/demo-mode-badge';
 import { routing } from '@/i18n/routing';
 import { getDirection } from '@/lib/utils/locale';
 import type { Locale } from '@/config/site';
@@ -57,6 +58,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider>
             {children}
+            <DemoModeBadge />
             <Toaster position="top-center" richColors />
           </ThemeProvider>
         </NextIntlClientProvider>

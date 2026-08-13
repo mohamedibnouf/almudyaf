@@ -1,10 +1,16 @@
 'use server';
 
+import { appConfig } from '@/lib/config/app-config';
 import { createClient } from '@/lib/supabase/server';
 import { loginSchema, registerSchema, forgotPasswordSchema, resetPasswordSchema } from '@/lib/validations/schemas';
 import { siteConfig } from '@/config/site';
+import type { ActionResult } from '@/lib/config/demo';
 
-export async function signIn(formData: FormData) {
+const DEMO_AUTH_UNAVAILABLE = { error: 'demo' as const };
+
+export async function signIn(formData: FormData): Promise<ActionResult> {
+  if (appConfig.isDemoMode) return DEMO_AUTH_UNAVAILABLE;
+
   const parsed = loginSchema.safeParse({
     email: formData.get('email'),
     password: formData.get('password'),
@@ -17,7 +23,9 @@ export async function signIn(formData: FormData) {
   return { success: true };
 }
 
-export async function signUp(formData: FormData) {
+export async function signUp(formData: FormData): Promise<ActionResult> {
+  if (appConfig.isDemoMode) return DEMO_AUTH_UNAVAILABLE;
+
   const parsed = registerSchema.safeParse({
     fullName: formData.get('fullName'),
     email: formData.get('email'),
@@ -43,7 +51,9 @@ export async function signUp(formData: FormData) {
   return { success: true };
 }
 
-export async function requestPasswordReset(formData: FormData) {
+export async function requestPasswordReset(formData: FormData): Promise<ActionResult> {
+  if (appConfig.isDemoMode) return DEMO_AUTH_UNAVAILABLE;
+
   const parsed = forgotPasswordSchema.safeParse({
     email: formData.get('email'),
   });
@@ -57,7 +67,9 @@ export async function requestPasswordReset(formData: FormData) {
   return { success: true };
 }
 
-export async function updatePassword(formData: FormData) {
+export async function updatePassword(formData: FormData): Promise<ActionResult> {
+  if (appConfig.isDemoMode) return DEMO_AUTH_UNAVAILABLE;
+
   const parsed = resetPasswordSchema.safeParse({
     password: formData.get('password'),
     confirmPassword: formData.get('confirmPassword'),

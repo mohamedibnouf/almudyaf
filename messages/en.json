@@ -124,7 +124,16 @@
     "loginNow": "Login now",
     "sendReset": "Send Reset Link",
     "resetPassword": "Set Password",
-    "verifyEmail": "Check your email"
+    "verifyEmail": "Check your email",
+    "demoTitle": "This copy is currently running in Demo Mode.",
+    "demoBody": "Sign-in will be available after the database is connected."
+  },
+  "demo": {
+    "badge": "Demo Mode",
+    "badgeShort": "Demo",
+    "dashboardNotice": "You are viewing the dashboard with sample data.",
+    "adminNotice": "Demo Mode — the admin dashboard shows sample data and will not save changes.",
+    "uploadNotice": "Local preview only. The image will not be uploaded until the database is connected."
   },
   "dashboard": {
     "overview": "Overview",
@@ -186,7 +195,8 @@
     "notes": "Notes",
     "submit": "Submit RSVP",
     "success": "Thank you for confirming",
-    "successDeclined": "Thank you for your response"
+    "successDeclined": "Thank you for your response",
+    "demoSuccess": "Your RSVP was recorded in Demo Mode. Data will be saved after the database is connected."
   },
   "guest": {
     "name": "Guest Name",

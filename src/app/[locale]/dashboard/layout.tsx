@@ -2,6 +2,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { requireProfile } from '@/lib/auth/guards';
 import { DashboardSidebar } from '@/components/dashboard/dashboard-sidebar';
 import { DashboardHeader } from '@/components/dashboard/dashboard-header';
+import { DemoModeBanner } from '@/components/demo/demo-mode-banner';
 
 export default async function DashboardLayout({
   children,
@@ -19,7 +20,10 @@ export default async function DashboardLayout({
       <DashboardSidebar />
       <div className="flex-1 min-w-0">
         <DashboardHeader name={profile.full_name} />
-        <div className="p-4 md:p-8">{children}</div>
+        <div className="p-4 md:p-8">
+          <DemoModeBanner variant="dashboard" />
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { requireAdmin } from '@/lib/auth/guards';
 import { DashboardSidebar } from '@/components/dashboard/dashboard-sidebar';
 import { DashboardHeader } from '@/components/dashboard/dashboard-header';
+import { DemoModeBanner } from '@/components/demo/demo-mode-banner';
 
 export default async function AdminLayout({
   children,
@@ -19,7 +20,10 @@ export default async function AdminLayout({
       <DashboardSidebar variant="admin" />
       <div className="flex-1 min-w-0">
         <DashboardHeader name={profile.full_name} variant="admin" />
-        <div className="p-4 md:p-8">{children}</div>
+        <div className="p-4 md:p-8">
+          <DemoModeBanner variant="admin" />
+          {children}
+        </div>
       </div>
     </div>
   );

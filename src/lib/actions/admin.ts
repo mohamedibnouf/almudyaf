@@ -1,5 +1,6 @@
 'use server';
 
+import { demoWriteResult, type ActionResult } from '@/lib/config/demo';
 import { createClient } from '@/lib/supabase/server';
 import { isAdmin } from '@/lib/auth/session';
 import {
@@ -15,8 +16,10 @@ async function assertAdmin() {
   return true;
 }
 
-export async function adminUpsertCategory(formData: FormData, id?: string) {
+export async function adminUpsertCategory(formData: FormData, id?: string): Promise<ActionResult> {
   if (!(await assertAdmin())) return { error: 'unauthorized' };
+  const demo = demoWriteResult();
+  if (demo) return demo;
   const parsed = categorySchema.safeParse({
     name_ar: formData.get('name_ar'),
     name_en: formData.get('name_en'),
@@ -39,8 +42,10 @@ export async function adminUpsertCategory(formData: FormData, id?: string) {
   return { success: true };
 }
 
-export async function adminDeleteCategory(id: string) {
+export async function adminDeleteCategory(id: string): Promise<ActionResult> {
   if (!(await assertAdmin())) return { error: 'unauthorized' };
+  const demo = demoWriteResult();
+  if (demo) return demo;
   const supabase = await createClient();
   const { error } = await supabase.from('event_categories').delete().eq('id', id);
   if (error) return { error: error.message };
@@ -48,8 +53,10 @@ export async function adminDeleteCategory(id: string) {
   return { success: true };
 }
 
-export async function adminUpsertTemplate(formData: FormData, id?: string) {
+export async function adminUpsertTemplate(formData: FormData, id?: string): Promise<ActionResult> {
   if (!(await assertAdmin())) return { error: 'unauthorized' };
+  const demo = demoWriteResult();
+  if (demo) return demo;
   const parsed = templateSchema.safeParse({
     name_ar: formData.get('name_ar'),
     name_en: formData.get('name_en'),
@@ -70,8 +77,10 @@ export async function adminUpsertTemplate(formData: FormData, id?: string) {
   return { success: true };
 }
 
-export async function adminDeleteTemplate(id: string) {
+export async function adminDeleteTemplate(id: string): Promise<ActionResult> {
   if (!(await assertAdmin())) return { error: 'unauthorized' };
+  const demo = demoWriteResult();
+  if (demo) return demo;
   const supabase = await createClient();
   const { error } = await supabase.from('invitation_templates').delete().eq('id', id);
   if (error) return { error: error.message };
@@ -79,8 +88,10 @@ export async function adminDeleteTemplate(id: string) {
   return { success: true };
 }
 
-export async function adminUpsertTestimonial(formData: FormData, id?: string) {
+export async function adminUpsertTestimonial(formData: FormData, id?: string): Promise<ActionResult> {
   if (!(await assertAdmin())) return { error: 'unauthorized' };
+  const demo = demoWriteResult();
+  if (demo) return demo;
   const parsed = testimonialSchema.safeParse({
     name: formData.get('name'),
     role: formData.get('role') || undefined,
@@ -102,8 +113,10 @@ export async function adminUpsertTestimonial(formData: FormData, id?: string) {
   return { success: true };
 }
 
-export async function adminDeleteTestimonial(id: string) {
+export async function adminDeleteTestimonial(id: string): Promise<ActionResult> {
   if (!(await assertAdmin())) return { error: 'unauthorized' };
+  const demo = demoWriteResult();
+  if (demo) return demo;
   const supabase = await createClient();
   const { error } = await supabase.from('testimonials').delete().eq('id', id);
   if (error) return { error: error.message };
@@ -111,8 +124,10 @@ export async function adminDeleteTestimonial(id: string) {
   return { success: true };
 }
 
-export async function adminUpsertFaq(formData: FormData, id?: string) {
+export async function adminUpsertFaq(formData: FormData, id?: string): Promise<ActionResult> {
   if (!(await assertAdmin())) return { error: 'unauthorized' };
+  const demo = demoWriteResult();
+  if (demo) return demo;
   const parsed = faqSchema.safeParse({
     question_ar: formData.get('question_ar'),
     question_en: formData.get('question_en'),
@@ -132,8 +147,10 @@ export async function adminUpsertFaq(formData: FormData, id?: string) {
   return { success: true };
 }
 
-export async function adminDeleteFaq(id: string) {
+export async function adminDeleteFaq(id: string): Promise<ActionResult> {
   if (!(await assertAdmin())) return { error: 'unauthorized' };
+  const demo = demoWriteResult();
+  if (demo) return demo;
   const supabase = await createClient();
   const { error } = await supabase.from('faqs').delete().eq('id', id);
   if (error) return { error: error.message };
@@ -141,8 +158,10 @@ export async function adminDeleteFaq(id: string) {
   return { success: true };
 }
 
-export async function adminUpdateUserStatus(id: string, status: 'active' | 'inactive' | 'suspended') {
+export async function adminUpdateUserStatus(id: string, status: 'active' | 'inactive' | 'suspended'): Promise<ActionResult> {
   if (!(await assertAdmin())) return { error: 'unauthorized' };
+  const demo = demoWriteResult();
+  if (demo) return demo;
   const supabase = await createClient();
   const { error } = await supabase.from('profiles').update({ status }).eq('id', id);
   if (error) return { error: error.message };
@@ -150,8 +169,10 @@ export async function adminUpdateUserStatus(id: string, status: 'active' | 'inac
   return { success: true };
 }
 
-export async function adminUpdateMessageStatus(id: string, status: 'new' | 'read' | 'replied' | 'archived') {
+export async function adminUpdateMessageStatus(id: string, status: 'new' | 'read' | 'replied' | 'archived'): Promise<ActionResult> {
   if (!(await assertAdmin())) return { error: 'unauthorized' };
+  const demo = demoWriteResult();
+  if (demo) return demo;
   const supabase = await createClient();
   const { error } = await supabase.from('contact_messages').update({ status }).eq('id', id);
   if (error) return { error: error.message };
@@ -159,8 +180,10 @@ export async function adminUpdateMessageStatus(id: string, status: 'new' | 'read
   return { success: true };
 }
 
-export async function adminUpdateSetting(key: string, value: Record<string, unknown>) {
+export async function adminUpdateSetting(key: string, value: Record<string, unknown>): Promise<ActionResult> {
   if (!(await assertAdmin())) return { error: 'unauthorized' };
+  const demo = demoWriteResult();
+  if (demo) return demo;
   const supabase = await createClient();
   const { error } = await supabase.from('site_settings').update({ value }).eq('key', key);
   if (error) return { error: error.message };

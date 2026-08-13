@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { rsvpSchema, type RsvpInput } from '@/lib/validations/schemas';
-import { createClient } from '@/lib/supabase/client';
+import { submitRsvp } from '@/lib/actions/actions';
+import { appConfig } from '@/lib/config/app-config';
 import { cn } from '@/lib/utils/cn';
 
 interface RSVPFormProps {
@@ -22,7 +23,6 @@ export function RSVPForm({ invitationId, guestId, defaultName }: RSVPFormProps) 
   const t = useTranslations('rsvp');
   const tv = useTranslations('validation');
   const [submitted, setSubmitted] = useState(false);
-  const supabase = createClient();
 
   const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm<RsvpInput>({
     resolver: zodResolver(rsvpSchema),
@@ -36,29 +36,18 @@ export function RSVPForm({ invitationId, guestId, defaultName }: RSVPFormProps) 
   const status = watch('rsvp_status');
 
   const onSubmit = async (data: RsvpInput) => {
-    const payload = {
-      invitation_id: invitationId,
-      name: data.name,
-      phone: data.phone || null,
-      rsvp_status: data.rsvp_status,
-      attendees_count: data.rsvp_status === 'attending' ? (data.attendees_count || 1) : 0,
-      notes: data.notes || null,
-      responded_at: new Date().toISOString(),
-    };
+    const result = await submitRsvp(invitationId, guestId, data);
 
-    let error;
-    if (guestId) {
-      ({ error } = await supabase.from('guests').update(payload).eq('id', guestId));
-    } else {
-      ({ error } = await supabase.from('guests').insert(payload));
-    }
-
-    if (error) {
+    if (result.error) {
       toast.error(t('submit'));
       return;
     }
 
     setSubmitted(true);
+    if (result.demo) {
+      toast.success(t('demoSuccess'));
+      return;
+    }
     toast.success(
       data.rsvp_status === 'not_attending' ? t('successDeclined') : t('success')
     );
@@ -70,7 +59,7 @@ export function RSVPForm({ invitationId, guestId, defaultName }: RSVPFormProps) 
         <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4">
           <span className="text-3xl">✓</span>
         </div>
-        <p className="text-lg font-medium">{t('success')}</p>
+        <p className="text-lg font-medium">{appConfig.isDemoMode ? t('demoSuccess') : t('success')}</p>
       </div>
     );
   }

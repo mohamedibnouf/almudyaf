@@ -1,3 +1,4 @@
+import { appConfig } from '@/lib/config/app-config';
 import { createClient } from '@/lib/supabase/client';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -8,6 +9,10 @@ export async function uploadImage(
   file: File,
   folder: string
 ): Promise<{ url: string } | { error: string }> {
+  if (appConfig.isDemoMode) {
+    return { error: 'demo-upload' };
+  }
+
   if (!ALLOWED_TYPES.includes(file.type)) {
     return { error: 'invalid-type' };
   }

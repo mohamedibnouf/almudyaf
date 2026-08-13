@@ -1,9 +1,8 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { requireAdmin } from '@/lib/auth/guards';
-import { createClient } from '@/lib/supabase/server';
+import { listAdminGuests, PAGE_SIZE } from '@/lib/services/invitation.service';
 import { Pagination } from '@/components/ui/pagination';
-import { pageRange, PAGE_SIZE, totalPages } from '@/lib/utils/pagination';
-import type { Guest } from '@/types/database';
+import { totalPages } from '@/lib/utils/pagination';
 
 export default async function AdminGuestsPage({
   params,
@@ -18,19 +17,13 @@ export default async function AdminGuestsPage({
   await requireAdmin(locale);
   const t = await getTranslations('admin');
   const current = Number(page || 1);
-  const { from, to } = pageRange(current);
-  const supabase = await createClient();
-  const { data, count } = await supabase
-    .from('guests')
-    .select('*', { count: 'exact' })
-    .order('created_at', { ascending: false })
-    .range(from, to);
+  const { data, count } = await listAdminGuests(current);
 
   return (
     <div>
       <h1 className="text-2xl font-bold mb-8">{t('guests')}</h1>
       <div className="rounded-2xl border border-border bg-card divide-y divide-border">
-        {(data as Guest[] | null)?.map((guest) => (
+        {data.map((guest) => (
           <div key={guest.id} className="p-4 flex justify-between">
             <div>
               <p className="font-medium">{guest.name}</p>

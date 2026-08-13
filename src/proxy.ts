@@ -2,6 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 import { routing } from '@/i18n/routing';
 import { createClient } from '@/lib/supabase/middleware';
+import { appConfig } from '@/lib/config/app-config';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -10,12 +11,20 @@ const adminRoutes = ['/admin'];
 const authRoutes = ['/login', '/register', '/forgot-password', '/reset-password'];
 
 export async function proxy(request: NextRequest) {
-  const { supabase, supabaseResponse } = createClient(request);
-  const { data: { user } } = await supabase.auth.getUser();
-
   const pathname = request.nextUrl.pathname;
   const locale = pathname.split('/')[1] || 'ar';
   const pathWithoutLocale = pathname.replace(`/${locale}`, '') || '/';
+
+  if (appConfig.isDemoMode) {
+    return intlMiddleware(request);
+  }
+
+  const { supabase, supabaseResponse } = createClient(request);
+  if (!supabase) {
+    return intlMiddleware(request);
+  }
+
+  const { data: { user } } = await supabase.auth.getUser();
 
   const isProtected = protectedRoutes.some((r) => pathWithoutLocale.startsWith(r));
   const isAdmin = adminRoutes.some((r) => pathWithoutLocale.startsWith(r));

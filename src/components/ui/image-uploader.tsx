@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { ImagePlus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { uploadImage } from '@/lib/utils/upload';
+import { appConfig } from '@/lib/config/app-config';
 import { cn } from '@/lib/utils/cn';
 
 interface ImageUploaderProps {
@@ -15,11 +17,16 @@ interface ImageUploaderProps {
 }
 
 export function ImageUploader({ bucket, folder, value, onChange, label, className }: ImageUploaderProps) {
+  const t = useTranslations('demo');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
+    if (appConfig.isDemoMode) {
+      onChange(URL.createObjectURL(file));
+      return;
+    }
     setUploading(true);
     setError(null);
     const result = await uploadImage(bucket, file, folder);
@@ -54,6 +61,9 @@ export function ImageUploader({ bucket, folder, value, onChange, label, classNam
           )}
         </div>
       </label>
+      {appConfig.isDemoMode && (
+        <p className="text-xs text-gold/80">{t('uploadNotice')}</p>
+      )}
       {error && <p className="text-sm text-error">{error}</p>}
     </div>
   );

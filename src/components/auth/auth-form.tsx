@@ -6,6 +6,7 @@ import { useRouter } from '@/i18n/routing';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { signIn, signUp, requestPasswordReset, updatePassword } from '@/lib/actions/auth';
+import { appConfig } from '@/lib/config/app-config';
 
 type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
 
@@ -16,6 +17,15 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  if (appConfig.isDemoMode) {
+    return (
+      <div className="rounded-2xl border border-gold/30 bg-gold/5 px-4 py-5 text-center space-y-2">
+        <p className="font-medium text-gold">{t('demoTitle')}</p>
+        <p className="text-sm text-muted-foreground leading-relaxed">{t('demoBody')}</p>
+      </div>
+    );
+  }
 
   const onSubmit = async (formData: FormData) => {
     setLoading(true);

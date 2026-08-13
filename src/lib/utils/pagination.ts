@@ -10,3 +10,12 @@ export function pageRange(page: number, pageSize = PAGE_SIZE) {
 export function totalPages(count: number, pageSize = PAGE_SIZE) {
   return Math.max(1, Math.ceil(count / pageSize));
 }
+
+export function paginateItems<T>(items: T[], page: number, pageSize = PAGE_SIZE) {
+  const { from, to, page: current } = pageRange(page, pageSize);
+  return {
+    data: items.slice(from, to + 1),
+    count: items.length,
+    page: current,
+  };
+}
