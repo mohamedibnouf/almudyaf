@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -19,6 +20,22 @@ const tajawal = Tajawal({
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  title: {
+    default: 'المضياف | Almudyaf',
+    template: '%s | Almudyaf',
+  },
+  description: 'منصة سعودية للدعوات الرقمية الفاخرة',
+  openGraph: {
+    type: 'website',
+    siteName: 'Almudyaf',
+  },
+  twitter: {
+    card: 'summary_large_image',
+  },
+};
 
 export default async function LocaleLayout({
   children,

@@ -39,6 +39,7 @@ export async function createInvitation(formData: FormData) {
     map_url: (formData.get('map_url') as string) || undefined,
     category_id: (formData.get('category_id') as string) || null,
     template_id: (formData.get('template_id') as string) || null,
+    cover_image: (formData.get('cover_image') as string) || undefined,
     status: 'draft' as const,
   };
 
@@ -73,6 +74,7 @@ export async function updateInvitation(id: string, formData: FormData) {
     map_url: (formData.get('map_url') as string) || undefined,
     category_id: (formData.get('category_id') as string) || null,
     template_id: (formData.get('template_id') as string) || null,
+    cover_image: (formData.get('cover_image') as string) || undefined,
     status: (formData.get('status') as 'draft' | 'published' | 'archived') || undefined,
   };
 
@@ -107,6 +109,48 @@ export async function deleteInvitation(id: string) {
   return { success: true };
 }
 
+export async function duplicateInvitation(id: string) {
+  const profile = await getProfile();
+  if (!profile) return { error: 'unauthorized' };
+
+  const supabase = await createClient();
+  const { data: original, error: fetchError } = await supabase
+    .from('invitations')
+    .select('*')
+    .eq('id', id)
+    .eq('owner_id', profile.id)
+    .single();
+
+  if (fetchError || !original) return { error: 'not-found' };
+
+  const slug = generateInvitationSlug(original.title);
+  const { data, error } = await supabase
+    .from('invitations')
+    .insert({
+      owner_id: profile.id,
+      category_id: original.category_id,
+      template_id: original.template_id,
+      title: `${original.title} (copy)`,
+      slug,
+      host_name: original.host_name,
+      description: original.description,
+      event_date: original.event_date,
+      event_time: original.event_time,
+      location: original.location,
+      address: original.address,
+      map_url: original.map_url,
+      cover_image: original.cover_image,
+      status: 'draft',
+      settings: original.settings,
+    })
+    .select()
+    .single();
+
+  if (error) return { error: error.message };
+  revalidatePath('/dashboard/invitations');
+  return { success: true, data };
+}
+
 export async function createGuest(formData: FormData) {
   const profile = await getProfile();
   if (!profile) return { error: 'unauthorized' };
@@ -134,6 +178,28 @@ export async function createGuest(formData: FormData) {
   return { success: true };
 }
 
+export async function updateGuest(id: string, formData: FormData) {
+  const profile = await getProfile();
+  if (!profile) return { error: 'unauthorized' };
+
+  const raw = {
+    name: formData.get('name') as string,
+    phone: (formData.get('phone') as string) || undefined,
+    email: (formData.get('email') as string) || undefined,
+    notes: (formData.get('notes') as string) || undefined,
+    rsvp_status: (formData.get('rsvp_status') as 'pending' | 'attending' | 'not_attending' | 'maybe') || undefined,
+  };
+
+  const parsed = guestSchema.safeParse(raw);
+  if (!parsed.success) return { error: 'validation' };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from('guests').update(parsed.data).eq('id', id);
+  if (error) return { error: error.message };
+  revalidatePath('/dashboard/guests');
+  return { success: true };
+}
+
 export async function deleteGuest(id: string) {
   const profile = await getProfile();
   if (!profile) return { error: 'unauthorized' };
@@ -152,6 +218,7 @@ export async function updateProfile(formData: FormData) {
   const raw = {
     full_name: formData.get('full_name') as string,
     phone: (formData.get('phone') as string) || undefined,
+    avatar_url: (formData.get('avatar_url') as string) || undefined,
   };
 
   const parsed = profileSchema.safeParse(raw);

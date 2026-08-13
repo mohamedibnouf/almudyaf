@@ -37,6 +37,7 @@ export function DashboardSidebar({ variant = 'user' }: DashboardSidebarProps) {
     { href: '/admin/categories', label: t('admin.categories'), icon: FolderOpen },
     { href: '/admin/templates', label: t('admin.templates'), icon: Layout },
     { href: '/admin/invitations', label: t('admin.invitations'), icon: Mail },
+    { href: '/admin/guests', label: t('admin.guests'), icon: Users },
     { href: '/admin/testimonials', label: t('admin.testimonials'), icon: MessageSquare },
     { href: '/admin/faqs', label: t('admin.faqs'), icon: HelpCircle },
     { href: '/admin/messages', label: t('admin.messages'), icon: MessageSquare },
