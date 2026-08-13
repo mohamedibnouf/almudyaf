@@ -1,18 +1,22 @@
 import { createClient } from '@/lib/supabase/server';
 import { getProfile } from '@/lib/auth/session';
+import { pageRange, PAGE_SIZE } from '@/lib/utils/pagination';
 import type { Guest, Invitation, InvitationAnalytics } from '@/types/database';
+import type { Profile, ContactMessage, EventCategory, InvitationTemplate, FAQ, Testimonial } from '@/types/database';
 
-export async function getUserInvitations(): Promise<Invitation[]> {
+export async function getUserInvitations(page = 1): Promise<{ data: Invitation[]; count: number }> {
   const profile = await getProfile();
-  if (!profile) return [];
+  if (!profile) return { data: [], count: 0 };
 
+  const { from, to } = pageRange(page);
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, count } = await supabase
     .from('invitations')
-    .select('*, event_categories(*), invitation_templates(*)')
+    .select('*, event_categories(*), invitation_templates(*)', { count: 'exact' })
     .eq('owner_id', profile.id)
-    .order('created_at', { ascending: false });
-  return (data as Invitation[]) || [];
+    .order('created_at', { ascending: false })
+    .range(from, to);
+  return { data: (data as Invitation[]) || [], count: count || 0 };
 }
 
 export async function getInvitationById(id: string): Promise<Invitation | null> {
@@ -116,3 +120,98 @@ export async function getAdminStats() {
     rsvpRate,
   };
 }
+
+export async function getUserGuests(page = 1, search = '', status = '') {
+  const profile = await getProfile();
+  if (!profile) return { data: [] as Guest[], count: 0 };
+
+  const supabase = await createClient();
+  const { data: invitations } = await supabase
+    .from('invitations')
+    .select('id')
+    .eq('owner_id', profile.id);
+  const ids = invitations?.map((i) => i.id) || [];
+  if (ids.length === 0) return { data: [], count: 0 };
+
+  const { from, to } = pageRange(page);
+  let query = supabase
+    .from('guests')
+    .select('*', { count: 'exact' })
+    .in('invitation_id', ids)
+    .order('created_at', { ascending: false })
+    .range(from, to);
+
+  if (search) {
+    query = query.ilike('name', `%${search}%`);
+  }
+  if (status) {
+    query = query.eq('rsvp_status', status);
+  }
+
+  const { data, count } = await query;
+  return { data: (data as Guest[]) || [], count: count || 0 };
+}
+
+export async function listAdminUsers(page = 1, search = '') {
+  const { from, to } = pageRange(page);
+  const supabase = await createClient();
+  let query = supabase
+    .from('profiles')
+    .select('*', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(from, to);
+  if (search) query = query.ilike('full_name', `%${search}%`);
+  const { data, count } = await query;
+  return { data: (data as Profile[]) || [], count: count || 0 };
+}
+
+export async function listAdminInvitations(page = 1) {
+  const { from, to } = pageRange(page);
+  const supabase = await createClient();
+  const { data, count } = await supabase
+    .from('invitations')
+    .select('*, event_categories(*)', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(from, to);
+  return { data: (data as Invitation[]) || [], count: count || 0 };
+}
+
+export async function listAdminMessages(page = 1) {
+  const { from, to } = pageRange(page);
+  const supabase = await createClient();
+  const { data, count } = await supabase
+    .from('contact_messages')
+    .select('*', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(from, to);
+  return { data: (data as ContactMessage[]) || [], count: count || 0 };
+}
+
+export async function listAdminCategories() {
+  const supabase = await createClient();
+  const { data } = await supabase.from('event_categories').select('*').order('sort_order');
+  return (data as EventCategory[]) || [];
+}
+
+export async function listAdminTemplates() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from('invitation_templates')
+    .select('*, event_categories(*)')
+    .order('created_at', { ascending: false });
+  return (data as InvitationTemplate[]) || [];
+}
+
+export async function listAdminFaqs() {
+  const supabase = await createClient();
+  const { data } = await supabase.from('faqs').select('*').order('sort_order');
+  return (data as FAQ[]) || [];
+}
+
+export async function listAdminTestimonials() {
+  const supabase = await createClient();
+  const { data } = await supabase.from('testimonials').select('*').order('sort_order');
+  return (data as Testimonial[]) || [];
+}
+
+export { PAGE_SIZE };

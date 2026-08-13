@@ -71,6 +71,49 @@ export const rsvpSchema = z.object({
 export const profileSchema = z.object({
   full_name: z.string().min(2),
   phone: z.string().optional(),
+  avatar_url: z.string().optional(),
+});
+
+export const categorySchema = z.object({
+  name_ar: z.string().min(2),
+  name_en: z.string().min(2),
+  slug: z.string().min(2),
+  description_ar: z.string().optional(),
+  description_en: z.string().optional(),
+  icon: z.string().optional(),
+  image_url: z.string().optional(),
+  is_active: z.boolean().optional(),
+  sort_order: z.number().int().optional(),
+});
+
+export const templateSchema = z.object({
+  name_ar: z.string().min(2),
+  name_en: z.string().min(2),
+  slug: z.string().min(2),
+  category_id: z.string().uuid().optional().nullable(),
+  preview_image: z.string().optional(),
+  is_featured: z.boolean().optional(),
+  is_active: z.boolean().optional(),
+});
+
+export const testimonialSchema = z.object({
+  name: z.string().min(2),
+  role: z.string().optional(),
+  content_ar: z.string().min(2),
+  content_en: z.string().min(2),
+  rating: z.number().int().min(1).max(5),
+  is_active: z.boolean().optional(),
+  is_featured: z.boolean().optional(),
+  sort_order: z.number().int().optional(),
+});
+
+export const faqSchema = z.object({
+  question_ar: z.string().min(2),
+  question_en: z.string().min(2),
+  answer_ar: z.string().min(2),
+  answer_en: z.string().min(2),
+  is_active: z.boolean().optional(),
+  sort_order: z.number().int().optional(),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

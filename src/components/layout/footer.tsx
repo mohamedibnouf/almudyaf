@@ -24,8 +24,9 @@ export function Footer() {
           <div>
             <h4 className="font-semibold text-gold mb-4">{t('footer.services')}</h4>
             <ul className="space-y-2 text-sm text-ivory/70">
+              <li><Link href="/about" className="hover:text-gold transition-colors">{t('footer.about')}</Link></li>
               <li><Link href="/#categories" className="hover:text-gold transition-colors">{t('nav.categories')}</Link></li>
-              <li><Link href="/#designs" className="hover:text-gold transition-colors">{t('nav.designs')}</Link></li>
+              <li><Link href="/designs" className="hover:text-gold transition-colors">{t('nav.designs')}</Link></li>
               <li><Link href="/#how-it-works" className="hover:text-gold transition-colors">{t('nav.howItWorks')}</Link></li>
             </ul>
           </div>
