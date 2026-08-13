@@ -1,10 +1,10 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import * as LucideIcons from 'lucide-react';
 import type { EventCategory } from '@/types/database';
 import type { Locale } from '@/config/site';
 import { getLocalizedField } from '@/lib/utils/locale';
+import { getEventIcon } from '@/lib/utils/icons';
 import { cn } from '@/lib/utils/cn';
 
 interface EventCategoryCardProps {
@@ -14,9 +14,7 @@ interface EventCategoryCardProps {
 }
 
 export function EventCategoryCard({ category, locale, index = 0 }: EventCategoryCardProps) {
-  const IconComponent = (LucideIcons as Record<string, React.ComponentType<{ className?: string }>>)[
-    toPascalCase(category.icon || 'sparkles')
-  ] || LucideIcons.Sparkles;
+  const IconComponent = getEventIcon(category.icon);
 
   return (
     <motion.div
@@ -43,8 +41,4 @@ export function EventCategoryCard({ category, locale, index = 0 }: EventCategory
       </div>
     </motion.div>
   );
-}
-
-function toPascalCase(str: string): string {
-  return str.split('-').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join('');
 }

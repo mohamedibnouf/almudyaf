@@ -4,14 +4,15 @@ import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/routing';
 import {
   LayoutDashboard, Mail, Users, BarChart3, User, Settings,
-  FolderOpen, Layout, MessageSquare, HelpCircle, Shield
+  FolderOpen, Layout, MessageSquare, HelpCircle, Shield,
+  type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 
 interface SidebarLink {
   href: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: LucideIcon;
 }
 
 interface DashboardSidebarProps {

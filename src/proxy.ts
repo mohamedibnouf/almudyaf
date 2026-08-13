@@ -9,7 +9,7 @@ const protectedRoutes = ['/dashboard'];
 const adminRoutes = ['/admin'];
 const authRoutes = ['/login', '/register', '/forgot-password', '/reset-password'];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { supabase, supabaseResponse } = createClient(request);
   const { data: { user } } = await supabase.auth.getUser();
 
