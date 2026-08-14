@@ -1,79 +1,106 @@
--- Seed data for Almudyaf development
+-- Seed data for Almudyaf event rental & shop
 
--- Event categories
 INSERT INTO event_categories (name_ar, name_en, slug, description_ar, description_en, icon, sort_order) VALUES
-('زواج', 'Wedding', 'wedding', 'دعوات زفاف فاخرة بتصاميم أنيقة', 'Premium wedding invitations with elegant designs', 'heart', 1),
-('ملكة', 'Engagement', 'engagement', 'احتفل بخطوبتك بدعوة رقمية مميزة', 'Celebrate your engagement with a distinctive digital invitation', 'gem', 2),
-('تخرج', 'Graduation', 'graduation', 'كرّم إنجازك بتخرج لا يُنسى', 'Honor your achievement with an unforgettable graduation', 'graduation-cap', 3),
-('ميلاد', 'Birthday', 'birthday', 'احتفل بعيد ميلادك بطريقة عصرية', 'Celebrate your birthday in a modern way', 'cake', 4),
-('مواليد', 'Newborn', 'newborn', 'رحّب بالمولود الجديد بأناقة', 'Welcome the newborn with elegance', 'baby', 5),
-('مناسبات عائلية', 'Family Events', 'family', 'للتجمعات العائلية والاحتفالات الخاصة', 'For family gatherings and private celebrations', 'users', 6),
-('مناسبات خاصة', 'Private Events', 'private', 'مناسباتك الخاصة بتصاميم حصرية', 'Your private events with exclusive designs', 'sparkles', 7),
-('فعاليات الشركات', 'Corporate Events', 'corporate', 'دعوات احترافية للفعاليات المؤسسية', 'Professional invitations for corporate events', 'building-2', 8);
+('حفلات الزفاف', 'Weddings', 'weddings', 'مستلزمات الزفاف الفاخرة من الكراسي والطاولات إلى الضيافة والإضاءة', 'Premium wedding supplies from chairs and tables to hospitality and lighting', 'heart', 1),
+('الخطوبة', 'Engagements', 'engagements', 'تجهيزات أنيقة لحفلات الخطوبة والملكة', 'Elegant setups for engagement celebrations', 'gem', 2),
+('أعياد الميلاد', 'Birthdays', 'birthdays', 'ديكور وأدوات تقديم لحفلات الميلاد', 'Decor and serving pieces for birthday parties', 'cake', 3),
+('حفلات التخرج', 'Graduation', 'graduation', 'تجهيزات تليق بفرحة التخرج', 'Setups worthy of graduation celebrations', 'graduation-cap', 4),
+('حفلات الأطفال', 'Kids Parties', 'kids-parties', 'مستلزمات آمنة ومبهجة لحفلات الأطفال', 'Safe and joyful supplies for children parties', 'baby', 5),
+('المناسبات العائلية', 'Family Occasions', 'family', 'جلسات عائلية وضيافة سعودية أصيلة', 'Family gatherings with authentic Saudi hospitality', 'users', 6),
+('المناسبات الرسمية', 'Formal Events', 'formal', 'تجهيز راقٍ للمناسبات الرسمية والاستقبالات', 'Refined setups for formal receptions', 'sparkles', 7),
+('الفعاليات والشركات', 'Corporate Events', 'corporate', 'معدات احترافية لفعاليات الشركات', 'Professional equipment for corporate events', 'building-2', 8),
+('الضيافة', 'Hospitality', 'hospitality', 'أدوات الضيافة والتقديم على أصول الكرم السعودي', 'Hospitality and serving pieces in the Saudi tradition', 'utensils', 9),
+('المناسبات الخارجية', 'Outdoor Events', 'outdoor', 'جلسات وإضاءة ومعدات للمناسبات في الهواء الطلق', 'Seating, lighting, and equipment for outdoor events', 'tent', 10)
+ON CONFLICT (slug) DO UPDATE SET
+  name_ar = EXCLUDED.name_ar,
+  name_en = EXCLUDED.name_en,
+  description_ar = EXCLUDED.description_ar,
+  description_en = EXCLUDED.description_en,
+  icon = EXCLUDED.icon,
+  sort_order = EXCLUDED.sort_order;
 
--- Invitation templates
-INSERT INTO invitation_templates (name_ar, name_en, slug, category_id, preview_image, theme_config, is_featured, is_active)
+INSERT INTO product_categories (name_ar, name_en, slug, description_ar, description_en, icon, sort_order) VALUES
+('الكراسي', 'Chairs', 'chairs', 'كراسي ملكية وكراسي مناسبات', 'Royal and banquet chairs', 'armchair', 1),
+('الطاولات', 'Tables', 'tables', 'طاولات دائرية وطاولات بوفيه', 'Round and buffet tables', 'table', 2),
+('المفارش', 'Linens', 'linens', 'مفارش طاولات فاخرة', 'Premium table linens', 'layout', 3),
+('أدوات الضيافة', 'Hospitality Sets', 'hospitality-sets', 'أطقم ضيافة سعودية كاملة', 'Complete Saudi hospitality sets', 'utensils', 4),
+('الأطباق', 'Plates', 'plates', 'أطباق تقديم فاخرة', 'Premium serving plates', 'circle', 5),
+('الكؤوس', 'Glassware', 'glasses', 'كؤوس وأطقم كاسات', 'Glasses and drinkware sets', 'wine', 6),
+('أدوات التقديم', 'Serving Ware', 'serving', 'صواني وأدوات تقديم', 'Trays and serving ware', 'utensils-crossed', 7),
+('الإضاءة', 'Lighting', 'lighting', 'إضاءة مناسبات وكشافات', 'Event lighting and floodlights', 'lamp', 8),
+('الديكور', 'Decor', 'decor', 'ستاند زهور وقطع ديكور', 'Flower stands and decor pieces', 'flower-2', 9),
+('مستلزمات الحفلات', 'Party Supplies', 'party-supplies', 'إكسسوارات الحفلات والاحتفال', 'Party accessories and celebration pieces', 'sparkles', 10),
+('معدات المناسبات', 'Event Equipment', 'equipment', 'جلسات خارجية ومعدات', 'Outdoor majlis and event equipment', 'tent', 11)
+ON CONFLICT (slug) DO UPDATE SET
+  name_ar = EXCLUDED.name_ar,
+  name_en = EXCLUDED.name_en,
+  description_ar = EXCLUDED.description_ar,
+  description_en = EXCLUDED.description_en,
+  icon = EXCLUDED.icon,
+  sort_order = EXCLUDED.sort_order;
+
+INSERT INTO products (
+  sku, name_ar, name_en, slug, description_ar, description_en, specs_ar, specs_en,
+  product_category_id, event_category_id, accent, rental_enabled, purchase_enabled,
+  rental_price, purchase_price, rental_price_unit, minimum_rental_quantity,
+  stock_quantity, reserved_quantity, rented_quantity, rating, is_featured, is_popular, is_active
+)
 SELECT
-  'الفخامة الذهبية', 'Golden Luxury', 'golden-luxury',
-  (SELECT id FROM event_categories WHERE slug = 'wedding' LIMIT 1),
-  NULL,
-  '{"background":"#F8F4EC","primaryColor":"#C9A227","secondaryColor":"#8A6A32","fontFamily":"Tajawal","borderStyle":"ornate","pattern":"geometric","layout":"classic"}'::jsonb,
-  true, true
-UNION ALL SELECT
-  'أناقة الصحراء', 'Desert Elegance', 'desert-elegance',
-  (SELECT id FROM event_categories WHERE slug = 'wedding' LIMIT 1),
-  NULL,
-  '{"background":"#F5F0E8","primaryColor":"#B8956B","secondaryColor":"#6B5344","fontFamily":"Tajawal","borderStyle":"minimal","pattern":"dunes","layout":"modern"}'::jsonb,
-  true, true
-UNION ALL SELECT
-  'ليلة ساحرة', 'Enchanted Night', 'enchanted-night',
-  (SELECT id FROM event_categories WHERE slug = 'engagement' LIMIT 1),
-  NULL,
-  '{"background":"#1A1816","primaryColor":"#D4AF37","secondaryColor":"#C9A227","fontFamily":"Tajawal","borderStyle":"elegant","pattern":"stars","layout":"dramatic"}'::jsonb,
-  true, true
-UNION ALL SELECT
-  'بريق التخرج', 'Graduation Shine', 'graduation-shine',
-  (SELECT id FROM event_categories WHERE slug = 'graduation' LIMIT 1),
-  NULL,
-  '{"background":"#FFFFFF","primaryColor":"#2D5016","secondaryColor":"#C9A227","fontFamily":"Tajawal","borderStyle":"academic","pattern":"none","layout":"clean"}'::jsonb,
-  false, true
-UNION ALL SELECT
-  'فرحة الميلاد', 'Birthday Joy', 'birthday-joy',
-  (SELECT id FROM event_categories WHERE slug = 'birthday' LIMIT 1),
-  NULL,
-  '{"background":"#FFF8F0","primaryColor":"#E8A87C","secondaryColor":"#C38D9E","fontFamily":"Tajawal","borderStyle":"playful","pattern":"confetti","layout":"festive"}'::jsonb,
-  false, true
-UNION ALL SELECT
-  'ترحيب المولود', 'Newborn Welcome', 'newborn-welcome',
-  (SELECT id FROM event_categories WHERE slug = 'newborn' LIMIT 1),
-  NULL,
-  '{"background":"#F0F8FF","primaryColor":"#87CEEB","secondaryColor":"#FFB6C1","fontFamily":"Tajawal","borderStyle":"soft","pattern":"clouds","layout":"gentle"}'::jsonb,
-  false, true;
+  'CHAIR-ROYAL-01', 'كرسي ملكي فاخر', 'Royal Chair', 'royal-chair',
+  'كرسي مناسبات مذهب بظهر مرتفع وتنجيد مخملي، يليق بطاولات الزفاف والاستقبالات الرسمية.',
+  'Gilded high-back event chair with velvet upholstery, suited to weddings and formal receptions.',
+  'ارتفاع 95 سم · تنجيد مخمل · هيكل معدني مذهب',
+  'Height 95 cm · velvet upholstery · gilded metal frame',
+  (SELECT id FROM product_categories WHERE slug = 'chairs'),
+  (SELECT id FROM event_categories WHERE slug = 'weddings'),
+  '#C9A227', true, true, 25, 350, 'day', 4, 100, 20, 40, 4.9, true, true, true
+WHERE NOT EXISTS (SELECT 1 FROM products WHERE slug = 'royal-chair');
 
--- Testimonials
+INSERT INTO products (
+  sku, name_ar, name_en, slug, description_ar, description_en,
+  product_category_id, event_category_id, accent, rental_enabled, purchase_enabled,
+  rental_price, purchase_price, stock_quantity, is_featured, is_popular, is_active
+)
+SELECT * FROM (VALUES
+  ('TABLE-ROUND-18', 'طاولة دائرية', 'Round Table', 'round-table', 'طاولة دائرية تتسع لثمانية ضيوف.', 'Round table seating eight guests.', 'tables', 'weddings', '#B8956B', true, true, 80, 900, 40, true, true, true),
+  ('TABLE-BUFFET-02', 'طاولة بوفيه', 'Buffet Table', 'buffet-table', 'طاولة بوفيه طويلة لتقديم الضيافة.', 'Long buffet table for hospitality service.', 'tables', 'hospitality', '#C4A574', true, true, 90, 1100, 20, true, false, true),
+  ('GLASS-SET-12', 'طقم كاسات فاخر', 'Luxury Glass Set', 'luxury-glass-set', 'طقم كاسات للضيافة الرسمية.', 'Glass set for formal hospitality.', 'glasses', 'formal', '#D4AF37', true, true, 40, 280, 50, true, true, true),
+  ('HOSP-SA-01', 'طقم ضيافة سعودي', 'Saudi Hospitality Set', 'saudi-hospitality-set', 'طقم ضيافة عربي كامل للتقديم.', 'Complete Arabic hospitality serving set.', 'hospitality-sets', 'hospitality', '#8A6A32', true, true, 150, 1800, 15, true, true, true),
+  ('LINEN-GOLD-01', 'مفرش طاولة فاخر', 'Luxury Tablecloth', 'luxury-tablecloth', 'مفرش ذهبي للمناسبات.', 'Gold tablecloth for events.', 'linens', 'weddings', '#C9A227', true, true, 35, 220, 80, false, true, true),
+  ('LIGHT-WARM-04', 'إضاءة مناسبات', 'Event Lighting', 'event-lighting', 'إضاءة دافئة للممرات والطاولات.', 'Warm lighting for aisles and tables.', 'lighting', 'weddings', '#E8C547', true, true, 120, 950, 25, true, false, true),
+  ('OUT-MAJLIS-01', 'جلسة خارجية', 'Outdoor Majlis', 'outdoor-majlis', 'جلسة أرضية خارجية فاخرة.', 'Premium outdoor floor seating.', 'equipment', 'outdoor', '#6B5344', true, false, 400, NULL, 8, true, true, true),
+  ('DECOR-FLORAL-03', 'ستاند زهور', 'Flower Stand', 'flower-stand', 'ستاند زهور للممرات والمداخل.', 'Flower stand for aisles and entrances.', 'decor', 'weddings', '#C38D9E', false, true, NULL, 180, 30, true, true, true),
+  ('SERVE-SET-08', 'طقم تقديم', 'Serving Set', 'serving-set', 'صواني وأدوات تقديم متكاملة.', 'Complete trays and serving ware.', 'serving', 'hospitality', '#B8956B', true, true, 55, 420, 35, false, false, true)
+) AS v(sku, name_ar, name_en, slug, description_ar, description_en, pslug, eslug, accent, rental_enabled, purchase_enabled, rental_price, purchase_price, stock_quantity, is_featured, is_popular, is_active)
+JOIN product_categories pc ON pc.slug = v.pslug
+JOIN event_categories ec ON ec.slug = v.eslug
+WHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.slug = v.slug);
+
+INSERT INTO pickup_slots (slot_date, start_time, end_time, max_orders, is_active)
+SELECT '2026-08-20', '16:00', '17:00', 10, true
+WHERE NOT EXISTS (SELECT 1 FROM pickup_slots WHERE slot_date = '2026-08-20' AND start_time = '16:00');
+INSERT INTO pickup_slots (slot_date, start_time, end_time, max_orders, is_active)
+SELECT '2026-08-21', '14:00', '15:00', 8, true
+WHERE NOT EXISTS (SELECT 1 FROM pickup_slots WHERE slot_date = '2026-08-21' AND start_time = '14:00');
+
 INSERT INTO testimonials (name, role, content_ar, content_en, rating, is_featured, sort_order) VALUES
-('نورة العتيبي', 'عروس', 'تجربة رائعة! الدعوة الرقمية كانت أنيقة جداً ووصلت لجميع ضيوفي بسهولة. تأكيد الحضور كان سلساً للجميع.', 'Amazing experience! The digital invitation was very elegant and reached all my guests easily. RSVP was smooth for everyone.', 5, true, 1),
-('فهد الشمري', 'منظم مناسبات', 'منصة المضياف وفرت عليّ وقتاً كبيراً في إدارة ضيوف حفلات الزواج. التصاميم فاخرة والواجهة سهلة الاستخدام.', 'Almudyaf saved me a lot of time managing wedding guests. The designs are luxurious and the interface is easy to use.', 5, true, 2),
-('ريم الدوسري', 'خريجة', 'استخدمت المضياف لدعوة التخرج وكانت النتيجة مبهرة. أصدقائي أعجبوا بالتصميم والتفاعل السلس.', 'I used Almudyaf for my graduation invitation and the result was stunning. My friends loved the design and smooth interaction.', 5, true, 3),
-('عبدالله القحطاني', 'صاحب مناسبة', 'خدمة ممتازة ودعم سريع. أنصح بها لكل من يريد دعوة رقمية احترافية.', 'Excellent service and fast support. I recommend it to anyone who wants a professional digital invitation.', 5, false, 4);
+('نورة العتيبي', 'منظّمة زفاف', 'استأجرت الكراسي الملكية وطاولات البوفيه لزفاف أختي. الاستلام كان في الموعد والتجهيز مرتّب.', 'I rented the royal chairs and buffet tables for my sister’s wedding. Pickup was on time.', 5, true, 1),
+('فهد الشمري', 'صاحب مناسبة عائلية', 'طقم الضيافة السعودي رفع مستوى العزيمة. الطلب وصل جاهزاً.', 'The Saudi hospitality set elevated the gathering. The order was ready.', 5, true, 2),
+('ريم الدوسري', 'منسّقة فعاليات', 'وضوح التأجير والشراء في السلة وفّر عليّ وقتاً كبيراً.', 'Seeing rental and purchase clearly in the cart saved me time.', 5, true, 3);
 
--- FAQs
 INSERT INTO faqs (question_ar, question_en, answer_ar, answer_en, sort_order) VALUES
-('ما هي منصة المضياف؟', 'What is Almudyaf platform?', 'المضياف هي منصة سعودية متخصصة في إنشاء وإدارة الدعوات الرقمية للمناسبات والاحتفالات، مع إمكانية تتبع تأكيد الحضور وإدارة قوائم الضيوف.', 'Almudyaf is a Saudi platform specialized in creating and managing digital invitations for events and celebrations, with RSVP tracking and guest list management.', 1),
-('كيف أنشئ دعوتي الأولى؟', 'How do I create my first invitation?', 'سجّل حساباً مجانياً، اختر نوع المناسبة والتصميم المناسب، أضف تفاصيل الحدث، ثم انشر الدعوة وشارك الرابط مع ضيوفك.', 'Register a free account, choose your event type and design, add event details, then publish and share the link with your guests.', 2),
-('هل يمكن للضيوف تأكيد الحضور عبر الجوال؟', 'Can guests RSVP via mobile?', 'نعم، الدعوة متوافقة تماماً مع الجوال. يمكن للضيوف فتح الرابط عبر الواتساب أو أي متصفح وتأكيد حضورهم بسهولة.', 'Yes, invitations are fully mobile-friendly. Guests can open the link via WhatsApp or any browser and confirm attendance easily.', 3),
-('هل أستطيع تخصيص تصميم الدعوة؟', 'Can I customize the invitation design?', 'نعم، نوفر مجموعة من القوالب الفاخرة مع إمكانية تخصيص الألوان والصور والمحتوى لتناسب مناسبتك.', 'Yes, we offer a collection of premium templates with customization options for colors, images, and content.', 4),
-('كيف أشارك الدعوة مع ضيوفي؟', 'How do I share the invitation with guests?', 'بعد نشر الدعوة، يمكنك نسخ الرابط أو مشاركته مباشرة عبر الواتساب. كما يمكنك إضافة الضيوف يدوياً ومتابعة حالة كل دعوة.', 'After publishing, copy the link or share via WhatsApp. You can also add guests manually and track each invitation status.', 5),
-('هل المنصة مجانية؟', 'Is the platform free?', 'نوفر باقة أساسية مجانية للبدء. للميزات المتقدمة والتصاميم الحصرية، تتوفر باقات مدفوعة قريباً.', 'We offer a free starter plan. Advanced features and exclusive designs will be available in paid plans soon.', 6);
+('هل المضياف يوفّر توصيلاً للمنزل؟', 'Does Almudyaf offer home delivery?', 'الخدمة الأساسية هي الاستلام من الفرع. التوصيل المنزلي ليس المسار الأساسي حالياً.', 'Pickup from the branch is the primary service. Home delivery is not the primary workflow.', 1),
+('كيف يعمل التأجير؟', 'How does rental work?', 'تختار المنتج ومدة التأجير والكمية، ثم تحدد موعد الاستلام وموعد الإرجاع. تُحجز الكمية لهذه الفترة.', 'Choose the product, rental dates, and quantity, then select pickup and return times. That quantity is reserved.', 2),
+('هل يمكن الجمع بين التأجير والشراء في طلب واحد؟', 'Can I mix rental and purchase in one order?', 'نعم. السلة تدعم مستلزمات التأجير ومستلزمات الشراء معاً.', 'Yes. The cart supports rental and purchase items together.', 3),
+('متى يصبح الطلب جاهزاً للاستلام؟', 'When is an order ready for pickup?', 'بعد تأكيد التوفر وتجهيز الكمية، يصلك إشعار بأن الطلب جاهز.', 'After availability is confirmed and the quantity is prepared, you are notified that the order is ready.', 4),
+('ماذا لو تأخرت في إرجاع المنتجات المستأجرة؟', 'What if I return rented items late?', 'قد تُطبَّق رسوم تأخير بعد مراجعة الفريق، ولن تُخصم تلقائياً دون اتفاق.', 'A late fee may be applied after staff review and is never charged automatically.', 5),
+('كيف أدفع؟', 'How do I pay?', 'يتم تأكيد الطلب من فريق المبيعات والدفع عند الاستلام.', 'Orders are confirmed by the sales team, with payment on pickup.', 6);
 
--- Site settings
 INSERT INTO site_settings (key, value) VALUES
-('hero', '{"title_ar":"لأن كل مناسبة تستحق أن تُروى بطريقة استثنائية","title_en":"Because every occasion deserves to be told exceptionally","subtitle_ar":"منصة سعودية رائدة لإنشاء وإدارة الدعوات الرقمية الفاخرة — من الزواج إلى التخرج وكل احتفال بينهما","subtitle_en":"A leading Saudi platform for creating and managing premium digital invitations — from weddings to graduations and every celebration in between","cta_primary_ar":"ابدأ دعوتك الآن","cta_primary_en":"Start Your Invitation","cta_secondary_ar":"استكشف التصاميم","cta_secondary_en":"Explore Designs"}'::jsonb),
-('stats', '{"guests":"1000+","events":"500+","years":"10+","support":"24/7","guests_label_ar":"ضيف سعيد","guests_label_en":"Happy Guests","events_label_ar":"مناسبة ناجحة","events_label_en":"Successful Events","years_label_ar":"سنوات من الكرم","years_label_en":"Years of Hospitality","support_label_ar":"خدمة متميزة","support_label_en":"Premium Support"}'::jsonb),
-('how_it_works', '{"steps":[{"number":1,"title_ar":"اختر المناسبة","title_en":"Choose Event","desc_ar":"حدد نوع مناسبتك من بين مجموعة واسعة من الفئات","desc_en":"Select your event type from a wide range of categories"},{"number":2,"title_ar":"صمّم دعوتك","title_en":"Design Invitation","desc_ar":"اختر قالباً فاخراً وخصّص التفاصيل والألوان","desc_en":"Pick a premium template and customize details and colors"},{"number":3,"title_ar":"أرسل الدعوة","title_en":"Send Invitation","desc_ar":"شارك الرابط عبر الواتساب أو أضف ضيوفك يدوياً","desc_en":"Share the link via WhatsApp or add guests manually"},{"number":4,"title_ar":"تابع الحضور","title_en":"Track Attendance","desc_ar":"راقب تأكيدات الحضور وإحصائيات ضيوفك لحظياً","desc_en":"Monitor RSVPs and guest statistics in real-time"}]}'::jsonb),
-('features', '{"items":[{"icon":"mail","title_ar":"دعوات رقمية","title_en":"Digital Invitations","desc_ar":"تصاميم فاخرة تليق بمناسبتك","desc_en":"Premium designs worthy of your occasion"},{"icon":"users","title_ar":"إدارة الضيوف","title_en":"Guest Management","desc_ar":"قوائم ضيوف ذكية وسهلة الإدارة","desc_en":"Smart and easy guest list management"},{"icon":"check-circle","title_ar":"تأكيد الحضور","title_en":"RSVP Tracking","desc_ar":"متابعة فورية لتأكيدات الضيوف","desc_en":"Real-time guest confirmation tracking"},{"icon":"message-circle","title_ar":"مشاركة واتساب","title_en":"WhatsApp Sharing","desc_ar":"شارك دعوتك بنقرة واحدة","desc_en":"Share your invitation with one tap"},{"icon":"palette","title_ar":"تخصيص كامل","title_en":"Full Customization","desc_ar":"ألوان وصور وتفاصيل حسب رغبتك","desc_en":"Colors, images, and details your way"},{"icon":"bar-chart","title_ar":"إحصائيات الحضور","title_en":"Attendance Analytics","desc_ar":"تقارير واضحة عن حالة ضيوفك","desc_en":"Clear reports on your guest status"},{"icon":"layout","title_ar":"تصاميم متعددة","title_en":"Multiple Designs","desc_ar":"مكتبة قوالب فاخرة متجددة","desc_en":"A growing library of premium templates"},{"icon":"smartphone","title_ar":"متوافق مع الجوال","title_en":"Mobile Optimized","desc_ar":"تجربة مثالية على جميع الأجهزة","desc_en":"Perfect experience on all devices"}]}'::jsonb),
-('cta', '{"title_ar":"ابدأ رحلة مناسبتك مع المضياف","title_en":"Start Your Event Journey with Almudyaf","subtitle_ar":"انضم إلى آلاف العملاء الذين اختاروا المضياف لجعل مناسباتهم لا تُنسى","subtitle_en":"Join thousands who chose Almudyaf to make their occasions unforgettable","button_ar":"أنشئ دعوتك مجاناً","button_en":"Create Your Invitation Free"}'::jsonb),
-('contact', '{"phone":"+966544441752","email":"karam@almudiyaf.com","address_ar":"المدينة المنورة، المملكة العربية السعودية","address_en":"Medina, Saudi Arabia"}'::jsonb),
-('social', '{"instagram":"","twitter":"","whatsapp":"966544441752","snapchat":""}'::jsonb),
-('seo', '{"title_ar":"المضياف | منصة الدعوات الرقمية الفاخرة","title_en":"Almudyaf | Premium Digital Invitations Platform","description_ar":"منصة سعودية لإنشاء وإدارة الدعوات الرقمية للزواج والمناسبات مع تأكيد الحضور وإدارة الضيوف","description_en":"Saudi platform for creating and managing digital invitations for weddings and events with RSVP and guest management"}'::jsonb),
-('footer', '{"about_ar":"المضياف — اسم مرادف للكرم والجود. نقدم تجربة ضيافة رقمية فريدة تجمع بين الأصالة السعودية والتقنية الحديثة.","about_en":"Almudyaf — synonymous with generosity and hospitality. We deliver a unique digital hospitality experience blending Saudi authenticity with modern technology."}'::jsonb);
+('hero', '{"title_ar":"كل ما تحتاجه لمناسبتك في مكان واحد","title_en":"Everything your occasion needs, in one place","subtitle_ar":"استأجر أو اشترِ مستلزمات مناسبتك بسهولة، واختر موعد الاستلام ودع الباقي علينا.","subtitle_en":"Rent or buy your event supplies with ease, choose a pickup time, and leave the rest to us."}'::jsonb),
+('contact', '{"phone":"+966544441752","email":"karam@almudiyaf.com","whatsapp":"966544441752","address_ar":"المدينة المنورة، المملكة العربية السعودية","address_en":"Medina, Saudi Arabia"}'::jsonb),
+('pickup', '{"branch_ar":"فرع المدينة المنورة","branch_en":"Medina Branch","hours_ar":"يومياً من 10 صباحاً حتى 10 مساءً","hours_en":"Daily from 10 AM to 10 PM"}'::jsonb),
+('vat', '{"rate":0.15}'::jsonb),
+('rental', '{"deposit_rate":0.2}'::jsonb),
+('seo', '{"title_ar":"المضياف | مستلزمات المناسبات والحفلات","title_en":"Almudyaf | Event and party supplies","description_ar":"استأجر واشترِ مستلزمات المناسبات والحفلات من المضيّاف بسهولة، واختر موعد الاستلام وتابع طلبك حتى يصبح جاهزاً.","description_en":"Rent and buy event and party supplies from Almudyaf, choose a pickup time, and track your order until it is ready."}'::jsonb)
+ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;

@@ -2,7 +2,7 @@ import { customAlphabet } from 'nanoid';
 
 const nanoid = customAlphabet('abcdefghijklmnopqrstuvwxyz0123456789', 10);
 
-export function generateInvitationSlug(title?: string): string {
+export function generateSlug(title?: string): string {
   if (title) {
     const base = title
       .toLowerCase()
@@ -13,5 +13,5 @@ export function generateInvitationSlug(title?: string): string {
       return `${base}-${nanoid(6)}`;
     }
   }
-  return `invitation-${nanoid(12)}`;
+  return `item-${nanoid(12)}`;
 }

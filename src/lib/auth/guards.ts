@@ -26,7 +26,7 @@ export async function requireAdmin(locale: string): Promise<Profile> {
 
   const profile = await requireProfile(locale);
   if (profile.role !== 'admin' && profile.role !== 'super_admin') {
-    redirect(`/${locale}/dashboard`);
+    redirect(`/${locale}/account`);
   }
   return profile;
 }

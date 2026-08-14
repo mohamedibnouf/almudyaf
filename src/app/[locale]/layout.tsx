@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { Tajawal } from 'next/font/google';
 import { Toaster } from 'sonner';
 import { ThemeProvider } from '@/components/providers/theme-provider';
+import { CartProvider } from '@/components/cart/cart-provider';
 import { DemoModeBadge } from '@/components/demo/demo-mode-badge';
 import { routing } from '@/i18n/routing';
 import { getDirection } from '@/lib/utils/locale';
@@ -25,10 +26,10 @@ export function generateStaticParams() {
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   title: {
-    default: 'المضياف | Almudyaf',
+    default: 'Almudyaf | مستلزمات المناسبات والحفلات',
     template: '%s | Almudyaf',
   },
-  description: 'منصة سعودية للدعوات الرقمية الفاخرة',
+  description: 'استأجر واشترِ مستلزمات المناسبات والحفلات من المضيّاف بسهولة، واختر موعد الاستلام وتابع طلبك حتى يصبح جاهزاً.',
   openGraph: {
     type: 'website',
     siteName: 'Almudyaf',
@@ -57,9 +58,11 @@ export default async function LocaleLayout({
       <body className={`${tajawal.variable} font-sans antialiased`}>
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider>
-            {children}
-            <DemoModeBadge />
-            <Toaster position="top-center" richColors />
+            <CartProvider>
+              {children}
+              <DemoModeBadge />
+              <Toaster position="top-center" richColors />
+            </CartProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

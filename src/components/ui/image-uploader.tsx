@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import { ImagePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { uploadImage } from '@/lib/utils/upload';
+import { uploadImage, type StorageBucket } from '@/lib/utils/upload';
 import { appConfig } from '@/lib/config/app-config';
 import { cn } from '@/lib/utils/cn';
 
 interface ImageUploaderProps {
-  bucket: 'avatars' | 'invitation-covers' | 'galleries' | 'categories' | 'invitation-templates' | 'website-assets';
+  bucket: StorageBucket;
   folder: string;
   value?: string | null;
   onChange: (url: string) => void;

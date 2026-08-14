@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { requireAdmin } from '@/lib/auth/guards';
-import { listAdminTestimonials } from '@/lib/services/invitation.service';
+import { listAdminTestimonials } from '@/lib/services/order.service';
 import { TestimonialAdmin } from '@/components/admin/testimonial-admin';
 
 export default async function AdminTestimonialsPage({ params }: { params: Promise<{ locale: string }> }) {

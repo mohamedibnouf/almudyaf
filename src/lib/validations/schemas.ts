@@ -36,38 +36,6 @@ export const contactSchema = z.object({
   message: z.string().min(10),
 });
 
-export const invitationSchema = z.object({
-  title: z.string().min(2),
-  host_name: z.string().min(2),
-  description: z.string().optional(),
-  event_date: z.string().optional(),
-  event_time: z.string().optional(),
-  location: z.string().optional(),
-  address: z.string().optional(),
-  map_url: z.string().url().optional().or(z.literal('')),
-  category_id: z.string().uuid().optional().nullable(),
-  template_id: z.string().uuid().optional().nullable(),
-  cover_image: z.string().optional(),
-  status: z.enum(['draft', 'published', 'archived']).optional(),
-});
-
-export const guestSchema = z.object({
-  name: z.string().min(2),
-  phone: z.string().optional(),
-  email: z.string().email().optional().or(z.literal('')),
-  rsvp_status: z.enum(['pending', 'attending', 'not_attending', 'maybe']).optional(),
-  attendees_count: z.number().int().min(0).optional(),
-  notes: z.string().optional(),
-});
-
-export const rsvpSchema = z.object({
-  name: z.string().min(2),
-  phone: z.string().optional(),
-  rsvp_status: z.enum(['attending', 'not_attending', 'maybe']),
-  attendees_count: z.number().int().min(1).optional(),
-  notes: z.string().optional(),
-});
-
 export const profileSchema = z.object({
   full_name: z.string().min(2),
   phone: z.string().optional(),
@@ -84,16 +52,6 @@ export const categorySchema = z.object({
   image_url: z.string().optional(),
   is_active: z.boolean().optional(),
   sort_order: z.number().int().optional(),
-});
-
-export const templateSchema = z.object({
-  name_ar: z.string().min(2),
-  name_en: z.string().min(2),
-  slug: z.string().min(2),
-  category_id: z.string().uuid().optional().nullable(),
-  preview_image: z.string().optional(),
-  is_featured: z.boolean().optional(),
-  is_active: z.boolean().optional(),
 });
 
 export const testimonialSchema = z.object({
@@ -116,10 +74,15 @@ export const faqSchema = z.object({
   sort_order: z.number().int().optional(),
 });
 
+export const pickupSlotSchema = z.object({
+  slot_date: z.string().min(8),
+  start_time: z.string().min(4),
+  end_time: z.string().min(4),
+  max_orders: z.number().int().min(1),
+  is_active: z.boolean().optional(),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type ContactInput = z.infer<typeof contactSchema>;
-export type InvitationInput = z.infer<typeof invitationSchema>;
-export type GuestInput = z.infer<typeof guestSchema>;
-export type RsvpInput = z.infer<typeof rsvpSchema>;
 export type ProfileInput = z.infer<typeof profileSchema>;

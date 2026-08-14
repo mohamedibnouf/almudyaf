@@ -15,6 +15,9 @@ export function SettingsAdmin({
   const router = useRouter();
   const hero = settings.hero || {};
   const contact = settings.contact || {};
+  const pickup = settings.pickup || {};
+  const vat = settings.vat || {};
+  const rental = settings.rental || {};
 
   return (
     <div className="space-y-8 max-w-2xl">
@@ -47,6 +50,7 @@ export function SettingsAdmin({
           const result = await adminUpdateSetting('contact', {
             phone: formData.get('phone'),
             email: formData.get('email'),
+            whatsapp: formData.get('whatsapp'),
             address_ar: formData.get('address_ar'),
             address_en: formData.get('address_en'),
           });
@@ -57,8 +61,43 @@ export function SettingsAdmin({
         <h2 className="font-semibold">Contact</h2>
         <Input name="phone" defaultValue={String(contact.phone || '')} dir="ltr" />
         <Input name="email" defaultValue={String(contact.email || '')} dir="ltr" />
+        <Input name="whatsapp" defaultValue={String(contact.whatsapp || '')} dir="ltr" label="WhatsApp" />
         <Input name="address_ar" defaultValue={String(contact.address_ar || '')} />
         <Input name="address_en" defaultValue={String(contact.address_en || '')} />
+        <Button type="submit">Save</Button>
+      </form>
+      <form
+        className="rounded-2xl border border-border bg-card p-5 space-y-3"
+        action={async (formData) => {
+          const result = await adminUpdateSetting('pickup', {
+            branch_ar: formData.get('branch_ar'),
+            branch_en: formData.get('branch_en'),
+            hours_ar: formData.get('hours_ar'),
+            hours_en: formData.get('hours_en'),
+          });
+          if (result.error) toast.error(result.error);
+          else router.refresh();
+        }}
+      >
+        <h2 className="font-semibold">Pickup</h2>
+        <Input name="branch_ar" defaultValue={String(pickup.branch_ar || '')} />
+        <Input name="branch_en" defaultValue={String(pickup.branch_en || '')} />
+        <Input name="hours_ar" defaultValue={String(pickup.hours_ar || '')} />
+        <Input name="hours_en" defaultValue={String(pickup.hours_en || '')} />
+        <Button type="submit">Save</Button>
+      </form>
+      <form
+        className="rounded-2xl border border-border bg-card p-5 space-y-3"
+        action={async (formData) => {
+          const vatResult = await adminUpdateSetting('vat', { rate: Number(formData.get('vat_rate') || 0.15) });
+          const rentalResult = await adminUpdateSetting('rental', { deposit_rate: Number(formData.get('deposit_rate') || 0.2) });
+          if (vatResult.error || rentalResult.error) toast.error(vatResult.error || rentalResult.error);
+          else router.refresh();
+        }}
+      >
+        <h2 className="font-semibold">VAT / Deposit</h2>
+        <Input name="vat_rate" type="number" step="0.01" defaultValue={String(vat.rate || 0.15)} dir="ltr" />
+        <Input name="deposit_rate" type="number" step="0.01" defaultValue={String(rental.deposit_rate || 0.2)} dir="ltr" />
         <Button type="submit">Save</Button>
       </form>
     </div>

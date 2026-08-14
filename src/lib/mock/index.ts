@@ -1,9 +1,15 @@
 export { mockEventCategories } from '@/lib/mock/event-categories';
-export { mockInvitationTemplates } from '@/lib/mock/invitation-templates';
-export { mockTestimonials } from '@/lib/mock/testimonials';
+export { mockProductCategories } from '@/lib/mock/product-categories';
+export { mockProducts } from '@/lib/mock/products';
 export { mockFaqs } from '@/lib/mock/faqs';
-export { mockInvitations } from '@/lib/mock/invitations';
-export { mockGuests, mockInvitationViewCounts } from '@/lib/mock/guests';
+export { mockTestimonials } from '@/lib/mock/testimonials';
+export {
+  mockOrders,
+  mockReservations,
+  mockPickupSlots,
+  mockOrderHistory,
+  mockRentalReturns,
+} from '@/lib/mock/orders';
 export {
   demoAdminProfile,
   demoUserProfile,

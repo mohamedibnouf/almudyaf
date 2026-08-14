@@ -25,7 +25,7 @@ export function generateIcsContent(event: CalendarEvent): string {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Almudyaf//Invitation//AR',
+    'PRODID:-//Almudyaf//Event Rental//AR',
     'BEGIN:VEVENT',
     `DTSTART:${start}`,
     `DTEND:${end}`,

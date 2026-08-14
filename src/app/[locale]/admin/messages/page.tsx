@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { requireAdmin } from '@/lib/auth/guards';
-import { listAdminMessages } from '@/lib/services/invitation.service';
+import { listAdminMessages } from '@/lib/services/order.service';
 import { MessageAdmin } from '@/components/admin/message-admin';
 import { Pagination } from '@/components/ui/pagination';
 import { PAGE_SIZE, totalPages } from '@/lib/utils/pagination';

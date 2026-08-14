@@ -3,24 +3,14 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 export function AnalyticsChart({
-  confirmed,
-  declined,
-  pending,
+  series,
 }: {
-  confirmed: number;
-  declined: number;
-  pending: number;
+  series: { name: string; value: number }[];
 }) {
-  const data = [
-    { name: 'confirmed', value: confirmed },
-    { name: 'declined', value: declined },
-    { name: 'pending', value: pending },
-  ];
-
   return (
     <div className="h-72 rounded-2xl border border-border bg-card p-4">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data}>
+        <BarChart data={series}>
           <XAxis dataKey="name" />
           <YAxis allowDecimals={false} />
           <Tooltip />

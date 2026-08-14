@@ -6,7 +6,7 @@ import { appConfig } from '@/lib/config/app-config';
 
 const intlMiddleware = createMiddleware(routing);
 
-const protectedRoutes = ['/dashboard'];
+const protectedRoutes = ['/dashboard', '/account'];
 const adminRoutes = ['/admin'];
 const authRoutes = ['/login', '/register', '/forgot-password', '/reset-password'];
 
@@ -42,12 +42,12 @@ export async function proxy(request: NextRequest) {
       .single();
 
     if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
-      return NextResponse.redirect(new URL(`/${locale}/dashboard`, request.url));
+      return NextResponse.redirect(new URL(`/${locale}/account`, request.url));
     }
   }
 
   if (isAuth && user) {
-    return NextResponse.redirect(new URL(`/${locale}/dashboard`, request.url));
+    return NextResponse.redirect(new URL(`/${locale}/account`, request.url));
   }
 
   const intlResponse = intlMiddleware(request);

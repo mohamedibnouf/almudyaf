@@ -44,7 +44,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     }
 
     if (mode === 'login' || mode === 'reset') {
-      router.push('/dashboard');
+        router.push('/account');
       router.refresh();
       return;
     }

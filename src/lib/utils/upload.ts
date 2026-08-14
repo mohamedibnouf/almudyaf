@@ -4,8 +4,10 @@ import { createClient } from '@/lib/supabase/client';
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
+export type StorageBucket = 'avatars' | 'products' | 'categories' | 'website-assets';
+
 export async function uploadImage(
-  bucket: 'avatars' | 'invitation-covers' | 'galleries' | 'categories' | 'invitation-templates' | 'website-assets',
+  bucket: StorageBucket,
   file: File,
   folder: string
 ): Promise<{ url: string } | { error: string }> {
