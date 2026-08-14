@@ -1,0 +1,47 @@
+import type { Testimonial } from '@/types/database';
+import { DEMO_NOW } from '@/lib/mock/ids';
+
+export const mockTestimonials: Testimonial[] = [
+  {
+    id: '44444444-4444-4444-8444-444444444441',
+    name: 'نورة العتيبي',
+    role: 'منظّمة زفاف',
+    content_ar: 'استأجرت الكراسي الملكية وطاولات البوفيه لزفاف أختي. الاستلام كان في الموعد والتجهيز مرتّب كأن القاعة اكتملت قبل ساعات.',
+    content_en: 'I rented the royal chairs and buffet tables for my sister’s wedding. Pickup was on time and the setup felt complete hours before guests arrived.',
+    avatar_url: null,
+    rating: 5,
+    is_featured: true,
+    is_active: true,
+    sort_order: 1,
+    created_at: DEMO_NOW,
+    updated_at: DEMO_NOW,
+  },
+  {
+    id: '44444444-4444-4444-8444-444444444442',
+    name: 'فهد الشمري',
+    role: 'صاحب مناسبة عائلية',
+    content_ar: 'طقم الضيافة السعودي رفع مستوى العزيمة. الطلب وصل جاهزاً وما احتجت أشتري قطعاً ناقصة في آخر لحظة.',
+    content_en: 'The Saudi hospitality set elevated the gathering. The order was ready, and I did not need last-minute extras.',
+    avatar_url: null,
+    rating: 5,
+    is_featured: true,
+    is_active: true,
+    sort_order: 2,
+    created_at: DEMO_NOW,
+    updated_at: DEMO_NOW,
+  },
+  {
+    id: '44444444-4444-4444-8444-444444444443',
+    name: 'ريم الدوسري',
+    role: 'منسّقة فعاليات',
+    content_ar: 'وضوح التأجير والشراء في السلة وفّر عليّ وقتاً كبيراً. تابعت حالة الطلب حتى أصبح جاهزاً للاستلام دون مكالمات متكررة.',
+    content_en: 'Seeing rental and purchase clearly in the cart saved me time. I tracked the order until it was ready for pickup without repeated calls.',
+    avatar_url: null,
+    rating: 5,
+    is_featured: true,
+    is_active: true,
+    sort_order: 3,
+    created_at: DEMO_NOW,
+    updated_at: DEMO_NOW,
+  },
+];

@@ -1,15 +1,17 @@
-export function generateWhatsAppShareUrl(message: string): string {
-  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+import { siteConfig } from '@/config/site';
+
+export function generateWhatsAppShareUrl(message: string, phone = siteConfig.whatsapp): string {
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
-export function generateInvitationShareMessage(
-  title: string,
-  hostName: string,
-  url: string,
-  locale: 'ar' | 'en'
-): string {
-  if (locale === 'ar') {
-    return `🎉 دعوة خاصة\n\n${title}\n${hostName} يدعوكم للحضور\n\n${url}`;
+export function generateOrderWhatsAppMessage(input: {
+  orderNumber: string;
+  customerName: string;
+  status: string;
+  locale?: 'ar' | 'en';
+}): string {
+  if (input.locale === 'en') {
+    return `Hello Almudyaf, I have a question about order ${input.orderNumber} for ${input.customerName}. Current status: ${input.status}.`;
   }
-  return `🎉 Special Invitation\n\n${title}\n${hostName} invites you\n\n${url}`;
+  return `مرحباً المضياف، استفسار عن الطلب ${input.orderNumber} للعميل ${input.customerName}. الحالة الحالية: ${input.status}.`;
 }

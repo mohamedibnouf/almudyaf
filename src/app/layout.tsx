@@ -10,8 +10,8 @@ const tajawal = Tajawal({
 });
 
 export const metadata: Metadata = {
-  title: 'Almudyaf',
-  description: 'Premium digital invitations platform',
+  title: 'Almudyaf | مستلزمات المناسبات والحفلات',
+  description: 'استأجر واشترِ مستلزمات المناسبات والحفلات من المضيّاف بسهولة، واختر موعد الاستلام وتابع طلبك حتى يصبح جاهزاً.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

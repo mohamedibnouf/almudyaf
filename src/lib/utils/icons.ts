@@ -1,13 +1,17 @@
 import { createElement } from 'react';
 import {
+  Armchair,
   Baby,
   BarChart,
   Building2,
   Cake,
   CheckCircle,
+  Circle,
+  Flower2,
   Gem,
   GraduationCap,
   Heart,
+  Lamp,
   Layout,
   Mail,
   MessageCircle,
@@ -15,23 +19,28 @@ import {
   Smartphone,
   Sparkles,
   Star,
+  Table2,
+  Tent,
   Users,
+  Utensils,
+  UtensilsCrossed,
+  Wine,
   type LucideIcon,
 } from 'lucide-react';
 
-/**
- * Explicit map of icon names stored in the database (kebab-case) to Lucide
- * components. Unknown names never index into the lucide-react module.
- */
 const iconMap: Record<string, LucideIcon> = {
+  armchair: Armchair,
   baby: Baby,
   'bar-chart': BarChart,
   'building-2': Building2,
   cake: Cake,
   'check-circle': CheckCircle,
+  circle: Circle,
+  'flower-2': Flower2,
   gem: Gem,
   'graduation-cap': GraduationCap,
   heart: Heart,
+  lamp: Lamp,
   layout: Layout,
   mail: Mail,
   'message-circle': MessageCircle,
@@ -39,7 +48,12 @@ const iconMap: Record<string, LucideIcon> = {
   smartphone: Smartphone,
   sparkles: Sparkles,
   star: Star,
+  table: Table2,
+  tent: Tent,
   users: Users,
+  utensils: Utensils,
+  'utensils-crossed': UtensilsCrossed,
+  wine: Wine,
 };
 
 function normalizeIconName(iconName: string): string {
@@ -55,10 +69,7 @@ export function getLucideIcon(
   iconName: string | null | undefined,
   fallback: LucideIcon = Sparkles
 ): LucideIcon {
-  if (!iconName) {
-    return fallback;
-  }
-
+  if (!iconName) return fallback;
   return iconMap[normalizeIconName(iconName)] ?? fallback;
 }
 

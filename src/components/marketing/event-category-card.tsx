@@ -1,5 +1,6 @@
 'use client';
 
+import { Link } from '@/i18n/routing';
 import { motion } from 'framer-motion';
 import type { EventCategory } from '@/types/database';
 import type { Locale } from '@/config/site';
@@ -19,9 +20,10 @@ export function EventCategoryCard({ category, locale, index = 0 }: EventCategory
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
+      transition={{ duration: 0.5, delay: index * 0.05 }}
       className="group"
     >
+      <Link href={`/products?event=${category.slug}`} className="block">
       <div className={cn(
         'relative p-6 rounded-2xl bg-card border border-border',
         'hover:border-gold/40 hover:shadow-lg hover:shadow-gold/5',
@@ -37,6 +39,7 @@ export function EventCategoryCard({ category, locale, index = 0 }: EventCategory
           {getLocalizedField(category, 'description', locale)}
         </p>
       </div>
+      </Link>
     </motion.div>
   );
 }

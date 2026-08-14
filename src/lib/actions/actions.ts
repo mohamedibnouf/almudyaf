@@ -1,22 +1,28 @@
 'use server';
 
+import { appConfig } from '@/lib/config/app-config';
+import { demoWriteResult, type ActionResult } from '@/lib/config/demo';
+import { checkoutSchema, trackOrderSchema } from '@/lib/validations/shop';
+import { contactSchema, profileSchema } from '@/lib/validations/schemas';
+import { createDemoOrder, getOrderByNumber, trackOrder } from '@/lib/services/order.service';
 import { createClient } from '@/lib/supabase/server';
-import { contactSchema, invitationSchema, guestSchema, profileSchema } from '@/lib/validations/schemas';
-import { generateInvitationSlug } from '@/lib/utils/slug';
 import { getProfile } from '@/lib/auth/session';
 import { revalidatePath } from 'next/cache';
+import { formatOrderNumber, nextOrderSequence } from '@/lib/commerce/order-number';
+import { quoteCart } from '@/lib/services/order.service';
 
-export async function submitContact(formData: FormData) {
-  const raw = {
-    name: formData.get('name') as string,
-    email: formData.get('email') as string,
-    phone: (formData.get('phone') as string) || undefined,
-    subject: formData.get('subject') as string,
-    message: formData.get('message') as string,
-  };
-
-  const parsed = contactSchema.safeParse(raw);
+export async function submitContact(formData: FormData): Promise<ActionResult> {
+  const parsed = contactSchema.safeParse({
+    name: formData.get('name'),
+    email: formData.get('email'),
+    phone: formData.get('phone') || undefined,
+    subject: formData.get('subject'),
+    message: formData.get('message'),
+  });
   if (!parsed.success) return { error: 'validation' };
+
+  const demo = demoWriteResult();
+  if (demo) return demo;
 
   const supabase = await createClient();
   const { error } = await supabase.from('contact_messages').insert(parsed.data);
@@ -24,156 +30,142 @@ export async function submitContact(formData: FormData) {
   return { success: true };
 }
 
-export async function createInvitation(formData: FormData) {
+export async function updateProfile(formData: FormData): Promise<ActionResult> {
   const profile = await getProfile();
   if (!profile) return { error: 'unauthorized' };
 
-  const raw = {
-    title: formData.get('title') as string,
-    host_name: formData.get('host_name') as string,
-    description: (formData.get('description') as string) || undefined,
-    event_date: (formData.get('event_date') as string) || undefined,
-    event_time: (formData.get('event_time') as string) || undefined,
-    location: (formData.get('location') as string) || undefined,
-    address: (formData.get('address') as string) || undefined,
-    map_url: (formData.get('map_url') as string) || undefined,
-    category_id: (formData.get('category_id') as string) || null,
-    template_id: (formData.get('template_id') as string) || null,
-    status: 'draft' as const,
-  };
-
-  const parsed = invitationSchema.safeParse(raw);
+  const parsed = profileSchema.safeParse({
+    full_name: formData.get('full_name'),
+    phone: formData.get('phone') || undefined,
+    avatar_url: formData.get('avatar_url') || undefined,
+  });
   if (!parsed.success) return { error: 'validation' };
 
-  const slug = generateInvitationSlug(parsed.data.title);
+  const demo = demoWriteResult();
+  if (demo) return demo;
+
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from('invitations')
-    .insert({ ...parsed.data, owner_id: profile.id, slug })
+  const { error } = await supabase.from('profiles').update(parsed.data).eq('id', profile.id);
+  if (error) return { error: error.message };
+  revalidatePath('/account');
+  return { success: true };
+}
+
+export async function placeOrder(payload: unknown): Promise<ActionResult> {
+  const parsed = checkoutSchema.safeParse(payload);
+  if (!parsed.success) return { error: 'validation' };
+
+  if (appConfig.isDemoMode) {
+    const created = await createDemoOrder({
+      customerName: parsed.data.customerName,
+      customerPhone: parsed.data.customerPhone,
+      customerEmail: parsed.data.customerEmail,
+      pickupDate: parsed.data.pickupDate,
+      pickupTime: parsed.data.pickupTime,
+      pickupSlotId: parsed.data.pickupSlotId || undefined,
+      returnDate: parsed.data.returnDate,
+      returnTime: parsed.data.returnTime,
+      notes: parsed.data.notes,
+      items: parsed.data.items,
+    });
+    if ('error' in created) return { error: created.error };
+    return { success: true, demo: true, data: created.order };
+  }
+
+  const quoted = await quoteCart(parsed.data.items);
+  if ('error' in quoted) return { error: quoted.error };
+
+  const profile = await getProfile();
+  const supabase = await createClient();
+  const { data: existing } = await supabase.from('orders').select('order_number');
+  const orderNumber = formatOrderNumber(
+    nextOrderSequence((existing || []).map((row) => row.order_number as string))
+  );
+
+  const { data: order, error } = await supabase
+    .from('orders')
+    .insert({
+      order_number: orderNumber,
+      customer_id: profile?.id || null,
+      customer_name: parsed.data.customerName,
+      customer_phone: parsed.data.customerPhone,
+      customer_email: parsed.data.customerEmail || null,
+      status: 'new',
+      order_type: quoted.totals.orderType,
+      payment_status: 'pay_on_pickup',
+      payment_method: 'pay_on_pickup',
+      subtotal: quoted.totals.subtotal,
+      rental_subtotal: quoted.totals.rentalSubtotal,
+      purchase_subtotal: quoted.totals.purchaseSubtotal,
+      discount: quoted.totals.discount,
+      vat: quoted.totals.vat,
+      deposit: quoted.totals.deposit,
+      total: quoted.totals.total,
+      pickup_slot_id: parsed.data.pickupSlotId || null,
+      pickup_date: parsed.data.pickupDate,
+      pickup_time: parsed.data.pickupTime,
+      return_date: parsed.data.returnDate || null,
+      return_time: parsed.data.returnTime || null,
+      notes: parsed.data.notes || null,
+    })
     .select()
     .single();
 
-  if (error) return { error: error.message };
-  revalidatePath('/dashboard/invitations');
-  return { success: true, data };
-}
+  if (error || !order) return { error: error?.message || 'order-failed' };
 
-export async function updateInvitation(id: string, formData: FormData) {
-  const profile = await getProfile();
-  if (!profile) return { error: 'unauthorized' };
+  const { error: itemsError } = await supabase.from('order_items').insert(
+    quoted.lines.map((line) => ({
+      order_id: order.id,
+      product_id: line.productId,
+      item_type: line.itemType,
+      quantity: line.quantity,
+      unit_price: line.unitPrice,
+      rental_days: line.rentalDays,
+      subtotal: line.subtotal,
+      rental_start_date: line.rentalStartDate,
+      rental_end_date: line.rentalEndDate,
+    }))
+  );
+  if (itemsError) return { error: itemsError.message };
 
-  const raw = {
-    title: formData.get('title') as string,
-    host_name: formData.get('host_name') as string,
-    description: (formData.get('description') as string) || undefined,
-    event_date: (formData.get('event_date') as string) || undefined,
-    event_time: (formData.get('event_time') as string) || undefined,
-    location: (formData.get('location') as string) || undefined,
-    address: (formData.get('address') as string) || undefined,
-    map_url: (formData.get('map_url') as string) || undefined,
-    category_id: (formData.get('category_id') as string) || null,
-    template_id: (formData.get('template_id') as string) || null,
-    status: (formData.get('status') as 'draft' | 'published' | 'archived') || undefined,
-  };
+  const rentalLines = quoted.lines.filter((line) => line.itemType === 'rental' && line.rentalStartDate && line.rentalEndDate);
+  if (rentalLines.length > 0) {
+    await supabase.from('inventory_reservations').insert(
+      rentalLines.map((line) => ({
+        product_id: line.productId,
+        order_id: order.id,
+        quantity: line.quantity,
+        start_date: line.rentalStartDate,
+        end_date: line.rentalEndDate,
+        status: 'reserved',
+      }))
+    );
+  }
 
-  const parsed = invitationSchema.safeParse(raw);
-  if (!parsed.success) return { error: 'validation' };
-
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from('invitations')
-    .update(parsed.data)
-    .eq('id', id)
-    .eq('owner_id', profile.id);
-
-  if (error) return { error: error.message };
-  revalidatePath('/dashboard/invitations');
-  return { success: true };
-}
-
-export async function deleteInvitation(id: string) {
-  const profile = await getProfile();
-  if (!profile) return { error: 'unauthorized' };
-
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from('invitations')
-    .delete()
-    .eq('id', id)
-    .eq('owner_id', profile.id);
-
-  if (error) return { error: error.message };
-  revalidatePath('/dashboard/invitations');
-  return { success: true };
-}
-
-export async function createGuest(formData: FormData) {
-  const profile = await getProfile();
-  if (!profile) return { error: 'unauthorized' };
-
-  const raw = {
-    invitation_id: formData.get('invitation_id') as string,
-    name: formData.get('name') as string,
-    phone: (formData.get('phone') as string) || undefined,
-    email: (formData.get('email') as string) || undefined,
-    notes: (formData.get('notes') as string) || undefined,
-  };
-
-  const parsed = guestSchema.safeParse(raw);
-  if (!parsed.success) return { error: 'validation' };
-
-  const supabase = await createClient();
-  const { error } = await supabase.from('guests').insert({
-    ...parsed.data,
-    invitation_id: raw.invitation_id,
-    invited_at: new Date().toISOString(),
+  await supabase.from('order_status_history').insert({
+    order_id: order.id,
+    status: 'new',
+    note: 'تم إنشاء الطلب',
+    changed_by: profile?.id || null,
   });
 
-  if (error) return { error: error.message };
-  revalidatePath('/dashboard/guests');
-  return { success: true };
+  const saved = await getOrderByNumber(orderNumber);
+  return { success: true, data: saved };
 }
 
-export async function deleteGuest(id: string) {
-  const profile = await getProfile();
-  if (!profile) return { error: 'unauthorized' };
-
-  const supabase = await createClient();
-  const { error } = await supabase.from('guests').delete().eq('id', id);
-  if (error) return { error: error.message };
-  revalidatePath('/dashboard/guests');
-  return { success: true };
-}
-
-export async function updateProfile(formData: FormData) {
-  const profile = await getProfile();
-  if (!profile) return { error: 'unauthorized' };
-
-  const raw = {
-    full_name: formData.get('full_name') as string,
-    phone: (formData.get('phone') as string) || undefined,
-  };
-
-  const parsed = profileSchema.safeParse(raw);
+export async function lookupOrder(formData: FormData): Promise<ActionResult> {
+  const parsed = trackOrderSchema.safeParse({
+    orderNumber: formData.get('orderNumber'),
+    phone: formData.get('phone'),
+  });
   if (!parsed.success) return { error: 'validation' };
-
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from('profiles')
-    .update(parsed.data)
-    .eq('id', profile.id);
-
-  if (error) return { error: error.message };
-  revalidatePath('/dashboard/profile');
-  return { success: true };
-}
-
-export async function recordInvitationView(invitationId: string) {
-  const supabase = await createClient();
-  await supabase.from('invitation_views').insert({ invitation_id: invitationId });
+  const order = await trackOrder(parsed.data.orderNumber.trim().toUpperCase(), parsed.data.phone);
+  if (!order) return { error: 'not-found' };
+  return { success: true, data: order };
 }
 
 export async function signOut() {
+  if (appConfig.isDemoMode) return;
   const supabase = await createClient();
   await supabase.auth.signOut();
 }
