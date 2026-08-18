@@ -13,11 +13,24 @@ const adminRoutes = ['/admin'];
 const agentRoutes = ['/agent'];
 const authRoutes = ['/login', '/register', '/forgot-password', '/reset-password'];
 
+function isAppLocale(value: string): value is (typeof routing.locales)[number] {
+  return (routing.locales as readonly string[]).includes(value);
+}
+
 function getPathInfo(request: NextRequest) {
-  const pathname = request.nextUrl.pathname;
-  const locale = pathname.split('/')[1] || 'ar';
-  const pathWithoutLocale = pathname.replace(`/${locale}`, '') || '/';
+  const pathname = request.nextUrl.pathname || '/';
+  const firstSegment = pathname.split('/').filter(Boolean)[0] ?? '';
+  const hasLocalePrefix = isAppLocale(firstSegment);
+  const locale = hasLocalePrefix ? firstSegment : routing.defaultLocale;
+  const stripped = hasLocalePrefix ? pathname.slice(firstSegment.length + 1) || '/' : pathname;
+  const pathWithoutLocale = stripped.startsWith('/') ? stripped : `/${stripped}`;
   return { locale, pathWithoutLocale };
+}
+
+function redirectTo(request: NextRequest, pathname: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  return NextResponse.redirect(url);
 }
 
 function isOpsRole(role: string | null | undefined) {
@@ -26,7 +39,19 @@ function isOpsRole(role: string | null | undefined) {
   return (OPS_ROLES as string[]).includes(resolved) || role === 'super_admin';
 }
 
+function applyCookies(from: NextResponse, to: NextResponse) {
+  from.cookies.getAll().forEach((cookie) => {
+    to.cookies.set(cookie);
+  });
+  return to;
+}
+
 export async function proxy(request: NextRequest) {
+  const intlResponse = intlMiddleware(request);
+  if (intlResponse.status >= 300 && intlResponse.status < 400) {
+    return intlResponse;
+  }
+
   const { locale, pathWithoutLocale } = getPathInfo(request);
   const isProtected = protectedRoutes.some((r) => pathWithoutLocale.startsWith(r));
   const isAdmin = adminRoutes.some((r) => pathWithoutLocale.startsWith(r));
@@ -41,33 +66,33 @@ export async function proxy(request: NextRequest) {
     const demoAgent = demoRole === 'agent';
 
     if ((isProtected || isAdmin || isAgent) && !demoUser) {
-      return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
+      return redirectTo(request, `/${locale}/login`);
     }
     if (isAdmin && !demoOps) {
-      return NextResponse.redirect(new URL(demoAgent ? `/${locale}/agent` : `/${locale}/account`, request.url));
+      return redirectTo(request, demoAgent ? `/${locale}/agent` : `/${locale}/account`);
     }
     if (isAgent && !demoAgent) {
-      return NextResponse.redirect(new URL(demoOps ? `/${locale}/admin` : `/${locale}/account`, request.url));
+      return redirectTo(request, demoOps ? `/${locale}/admin` : `/${locale}/account`);
     }
-    if (isAuth && demoUser) {
+    if (isAuth && demoUser && !pathWithoutLocale.startsWith('/reset-password')) {
       const dest = demoOps ? `/${locale}/admin` : demoAgent ? `/${locale}/agent` : `/${locale}/account`;
-      return NextResponse.redirect(new URL(dest, request.url));
+      return redirectTo(request, dest);
     }
-    return intlMiddleware(request);
+    return intlResponse;
   }
 
   if (!isSupabaseConfigured()) {
     if (isProtected || isAdmin || isAgent) {
-      return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
+      return redirectTo(request, `/${locale}/login`);
     }
-    return intlMiddleware(request);
+    return intlResponse;
   }
 
   const { supabase, supabaseResponse } = createClient(request);
   const { data: { user } } = await supabase.auth.getUser();
 
   if ((isProtected || isAdmin || isAgent) && !user) {
-    return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
+    return applyCookies(supabaseResponse, redirectTo(request, `/${locale}/login`));
   }
 
   if ((isAdmin || isAgent) && user) {
@@ -79,24 +104,20 @@ export async function proxy(request: NextRequest) {
     const role = profile?.role ?? null;
     const active = profile?.status === 'active';
     if (isAdmin && (!active || !isOpsRole(role))) {
-      return NextResponse.redirect(new URL(`/${locale}/account`, request.url));
+      return applyCookies(supabaseResponse, redirectTo(request, `/${locale}/account`));
     }
     if (isAgent && (!active || role !== 'delivery_agent')) {
-      return NextResponse.redirect(new URL(`/${locale}/account`, request.url));
+      return applyCookies(supabaseResponse, redirectTo(request, `/${locale}/account`));
     }
   }
 
   if (isAuth && user && !pathWithoutLocale.startsWith('/reset-password')) {
-    return NextResponse.redirect(new URL(`/${locale}/account`, request.url));
+    return applyCookies(supabaseResponse, redirectTo(request, `/${locale}/account`));
   }
 
-  const intlResponse = intlMiddleware(request);
-  supabaseResponse.cookies.getAll().forEach((cookie) => {
-    intlResponse.cookies.set(cookie.name, cookie.value);
-  });
-  return intlResponse;
+  return applyCookies(supabaseResponse, intlResponse);
 }
 
 export const config = {
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+  matcher: ['/', '/((?!api|_next|_vercel|.*\\..*).*)'],
 };
