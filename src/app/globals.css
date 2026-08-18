@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Almudyaf Desert Gold Design Tokens
+   Brand primitives stay stable across themes.
+   Semantic surfaces adapt for light / dark.
+   ============================================================ */
+
+:root {
+  --primary-gold: #C9A24A;
+  --gold-dark: #9A7428;
+  --gold-hover: color-mix(in srgb, #C9A24A 82%, #FCFAF6);
+  --sand: #F5EFE3;
+  --warm-sand: #E8DCC7;
+  --charcoal: #191714;
+  --off-white: #FCFAF6;
+  --muted-text: #6E675E;
+  --success: #3D6B54;
+  --warning: #C4841D;
+  --error: #B23A2F;
+  --info: #5A6570;
+
+  --background: var(--off-white);
+  --foreground: var(--charcoal);
+  --muted: var(--warm-sand);
+  --muted-foreground: var(--muted-text);
+  --border: color-mix(in srgb, var(--warm-sand) 72%, var(--charcoal));
+  --card: var(--off-white);
+  --card-foreground: var(--charcoal);
+  --gold: var(--primary-gold);
+  --gold-light: var(--gold-hover);
+  --bronze: var(--gold-dark);
+  --ivory: var(--off-white);
+  --sand-dark: color-mix(in srgb, var(--warm-sand) 82%, var(--charcoal));
+
+  --ds-radius-sm: 0.5rem;
+  --ds-radius-md: 0.75rem;
+  --ds-radius-lg: 1rem;
+  --ds-radius-xl: 1.25rem;
+  --ds-radius-2xl: 1.5rem;
+  --ds-radius-card: 1.25rem;
+  --ds-shadow-card: 0 8px 28px color-mix(in srgb, var(--charcoal) 5%, transparent);
+  --ds-shadow-card-hover: 0 12px 32px color-mix(in srgb, var(--charcoal) 8%, transparent);
+
+  --ease-brand: 180ms ease;
+  --container-max: 80rem;
+  --header-height: 4rem;
+  --touch: 2.75rem;
+  --input-height: 2.75rem;
+  --button-height-sm: 2.5rem;
+  --button-height-md: 2.75rem;
+  --button-height-lg: 3.25rem;
+}
+
+.dark {
+  --gold-hover: color-mix(in srgb, #C9A24A 78%, #FCFAF6);
+  --muted-text: #B8AFA3;
+  --success: #6FA88A;
+  --warning: #D4A24A;
+  --error: #D46A5E;
+  --info: #8A93A0;
+
+  --background: #141210;
+  --foreground: #F5EFE3;
+  --muted: #221E1A;
+  --muted-foreground: var(--muted-text);
+  --border: #3A342C;
+  --card: #1C1916;
+  --card-foreground: #F5EFE3;
+  --sand: #1E1A16;
+  --warm-sand: #2A241E;
+  --sand-dark: #322C26;
+  --ivory: var(--off-white);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary-gold: var(--primary-gold);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-gold-dark: var(--gold-dark);
+  --color-sand: var(--sand);
+  --color-warm-sand: var(--warm-sand);
+  --color-sand-dark: var(--sand-dark);
+  --color-charcoal: var(--charcoal);
+  --color-off-white: var(--off-white);
+  --color-bronze: var(--bronze);
+  --color-ivory: var(--ivory);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+  --font-sans: var(--font-tajawal);
+  --font-display: var(--font-tajawal);
+  --radius-card: var(--ds-radius-card);
+  --shadow-card: var(--ds-shadow-card);
+  --shadow-card-hover: var(--ds-shadow-card-hover);
+}
+
+* {
+  border-color: var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-tajawal), system-ui, sans-serif;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary-gold) 28%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary-gold);
+  outline-offset: 2px;
+}
+
+.ds-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.ds-display {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-size: clamp(2.25rem, 4vw, 3.75rem);
+}
+
+.ds-h1 {
+  font-weight: 700;
+  line-height: 1.2;
+  font-size: clamp(1.875rem, 3vw, 2.5rem);
+}
+
+.ds-h2 {
+  font-weight: 700;
+  line-height: 1.25;
+  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+}
+
+.ds-h3 {
+  font-weight: 600;
+  line-height: 1.35;
+  font-size: 1.25rem;
+}
+
+.ds-body {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.ds-small {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.ds-caption {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.ds-button {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.ds-nav {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.ds-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: var(--ds-radius-card);
+  box-shadow: var(--ds-shadow-card);
+}
+
+.ds-card-admin {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: none;
+}
+
+.ds-card-agent {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--ds-radius-xl);
+  box-shadow: var(--ds-shadow-card);
+}
+
+.ds-product-fallback {
+  background:
+    radial-gradient(circle at 78% 18%, color-mix(in srgb, var(--primary-gold) 18%, transparent), transparent 42%),
+    linear-gradient(165deg, var(--sand) 0%, var(--warm-sand) 58%, color-mix(in srgb, var(--warm-sand) 70%, var(--charcoal)) 100%);
+}
+
+.ds-section-sand {
+  background: var(--sand);
+}
+
+.ds-section-charcoal {
+  background: var(--charcoal);
+  color: var(--off-white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.container {
+  max-width: var(--container-max);
+}
+
+.ds-hero-panel {
+  background: var(--sand);
+}
+
+.ds-hero-glow {
+  background: radial-gradient(
+    circle at 70% 40%,
+    color-mix(in srgb, var(--primary-gold) 14%, transparent),
+    transparent 55%
+  );
+}
+
+.ds-section-alt {
+  background: color-mix(in srgb, var(--warm-sand) 55%, var(--background));
+}
+
+.gold-gradient {
+  background: var(--primary-gold);
+}
+
+.gold-text {
+  color: var(--primary-gold);
+}
